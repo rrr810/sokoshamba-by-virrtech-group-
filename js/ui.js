@@ -63,7 +63,7 @@ const NAV_LINKS = [
   { label: 'Start Farming', href: 'pages/start-farming.html' },
   { label: 'Farm Tools', href: 'pages/farm-tools.html' },
   { label: 'Services', href: 'pages/services.html' },
-  { label: '📦 Bulk Orders', href: 'pages/bulk-orders.html' }
+  { label: 'Bulk Orders', href: 'pages/bulk-orders.html' }
 ];
 
 /** Where each account type's "My Dashboard" link should point. */
@@ -108,10 +108,12 @@ export function renderHeader(activeKey = '') {
       <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation"><span></span></button>
       <nav class="nav" id="primaryNav" aria-label="Primary">${links}</nav>
       <div class="header-actions">
-        <a class="icon-btn" href="${page('cart.html')}" aria-label="Cart (${cartCount} items)" title="Cart">🛒
+        <a class="icon-btn" href="${page('cart.html')}" aria-label="Cart (${cartCount} items)" title="Cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
           <span class="badge-dot" id="cartBadge"${cartCount ? '' : ' hidden'}>${cartCount}</span></a>
         <div class="dropdown">
-          <button class="icon-btn" id="notifBtn" aria-haspopup="true" aria-expanded="false" aria-label="Notifications (${unread} unread)">🔔
+          <button class="icon-btn" id="notifBtn" aria-haspopup="true" aria-expanded="false" aria-label="Notifications (${unread} unread)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <span class="badge-dot" id="notifBadge"${unread ? '' : ' hidden'}>${unread}</span></button>
           <div class="dropdown__panel" id="notifPanel" hidden role="dialog" aria-label="Notifications"></div>
         </div>
@@ -123,20 +125,20 @@ export function renderHeader(activeKey = '') {
               <strong style="display:block">${escapeHtml(user.fullName)}</strong>
               <small class="muted" style="text-transform:capitalize">${escapeHtml(user.accountType)} account</small>
             </div>
-            <a class="menu-item" role="menuitem" href="${page(ROLE_HOME[user.accountType] || 'dashboard.html')}">📊 My Dashboard</a>
-            <a class="menu-item" role="menuitem" href="${page('orders.html')}">📦 My Orders</a>
+            <a class="menu-item" role="menuitem" href="${page(ROLE_HOME[user.accountType] || 'dashboard.html')}">My Dashboard</a>
+            <a class="menu-item" role="menuitem" href="${page('orders.html')}">My Orders</a>
             ${(user.email && user.email.toLowerCase().trim() === 'virrtech@gmail.com')
-              ? `<a class="menu-item" role="menuitem" href="${page('admin.html')}" style="color:var(--green-800);font-weight:700">🛡️ Admin Console</a>` : ''}
+              ? `<a class="menu-item" role="menuitem" href="${page('admin.html')}" style="color:var(--green-800);font-weight:700">Admin Console</a>` : ''}
             ${['farmer', 'supplier', 'admin'].includes(user.accountType)
-              ? `<a class="menu-item" role="menuitem" href="${page('sell.html')}">➕ Sell a Product</a>` : ''}
+              ? `<a class="menu-item" role="menuitem" href="${page('sell.html')}">Sell a Product</a>` : ''}
             ${['rider', 'service', 'admin'].includes(user.accountType)
-              ? `<a class="menu-item" role="menuitem" href="${page('services.html')}#list-service">🧰 List a Service</a>` : ''}
+              ? `<a class="menu-item" role="menuitem" href="${page('services.html')}#list-service">List a Service</a>` : ''}
             ${['rider', 'admin'].includes(user.accountType)
-              ? `<a class="menu-item" role="menuitem" href="${page('rider-dashboard.html')}">🚛 Delivery Jobs</a>` : ''}
-            <a class="menu-item" role="menuitem" href="${page('profile.html')}">👤 Profile</a>
-            <a class="menu-item" role="menuitem" href="${page('settings.html')}">⚙️ Settings</a>
-            <a class="menu-item" role="menuitem" href="${page('notifications.html')}">🔔 Notifications</a>
-            <button class="menu-item" role="menuitem" data-action="logout" style="color:var(--danger-600)">↩ Log out</button>
+              ? `<a class="menu-item" role="menuitem" href="${page('rider-dashboard.html')}">Delivery Jobs</a>` : ''}
+            <a class="menu-item" role="menuitem" href="${page('profile.html')}">Profile</a>
+            <a class="menu-item" role="menuitem" href="${page('settings.html')}">Settings</a>
+            <a class="menu-item" role="menuitem" href="${page('notifications.html')}">Notifications</a>
+            <button class="menu-item" role="menuitem" data-action="logout" style="color:var(--danger-600)">Log out</button>
           </div>
         </div>` : `
         <a class="btn btn--ghost btn--sm" href="${page('login.html')}">Login</a>
@@ -257,11 +259,11 @@ export function renderFooter() {
             ${APP.brandName} — Connecting Kenya's agricultural community. A practical digital marketplace developed under the VirrTech brand.
           </p>
           <p class="small" style="margin-top:14px;color:#cfe6d9">
-            👤 <strong>Founder:</strong> ${APP.founder.name}<br>
-            🏢 <strong>Parent Brand:</strong> <a href="${APP.parentUrl}" target="_blank" rel="noopener" style="color:#cfe6d9;text-decoration:underline">${APP.parentCompany}</a><br>
-            📧 <a href="mailto:${APP.supportEmail}" style="color:#cfe6d9">${APP.supportEmail}</a><br>
-            📱 <a href="tel:${APP.supportPhone.replace(/\s/g, '')}" style="color:#cfe6d9">${APP.supportPhone}</a><br>
-            📍 ${APP.officeLocation}
+            <strong>Founder:</strong> ${APP.founder.name}<br>
+            <strong>Parent Brand:</strong> <a href="${APP.parentUrl}" target="_blank" rel="noopener" style="color:#cfe6d9;text-decoration:underline">${APP.parentCompany}</a><br>
+            <a href="mailto:${APP.supportEmail}" style="color:#cfe6d9">${APP.supportEmail}</a><br>
+            <a href="tel:${APP.supportPhone.replace(/\s/g, '')}" style="color:#cfe6d9">${APP.supportPhone}</a><br>
+            ${APP.officeLocation}
           </p>
           <p class="small" style="margin-top:10px">
             <a href="https://wa.me/${APP.whatsapp}" target="_blank" rel="noopener" style="color:#7bd6a4;font-weight:600">
@@ -335,7 +337,7 @@ function toastStack() {
 }
 
 export function toast(message, type = 'success', title = '') {
-  const icons = { success: '✅', error: '⛔', warn: '⚠️', info: 'ℹ️' };
+  const icons = { success: '&#10003;', error: '&#10007;', warn: '&#9888;', info: 'i' };
   const node = document.createElement('div');
   node.className = `toast toast--${type}`;
   node.innerHTML = `<span aria-hidden="true">${icons[type] || 'ℹ️'}</span>
@@ -396,11 +398,11 @@ export const loadingState = (msg = 'Loading…') =>
   `<div class="state"><div class="spinner" role="status" aria-label="${escapeHtml(msg)}"></div><p>${escapeHtml(msg)}</p></div>`;
 
 export const emptyState = (title, msg, action) =>
-  `<div class="state"><div class="state__icon" aria-hidden="true">🗂️</div><h3>${escapeHtml(title)}</h3>
+  `<div class="state"><h3>${escapeHtml(title)}</h3>
    <p>${escapeHtml(msg)}</p>${action ? `<a class="btn btn--primary" href="${action.href}">${escapeHtml(action.label)}</a>` : ''}</div>`;
 
 export const errorState = (msg = 'Unable to load this content.', retryAttr = '') =>
-  `<div class="state state--error"><div class="state__icon" aria-hidden="true">⛔</div><h3>Something went wrong</h3>
+  `<div class="state state--error"><h3>Something went wrong</h3>
    <p>${escapeHtml(msg)}</p>${retryAttr ? `<button class="btn btn--outline" ${retryAttr}>Try again</button>` : ''}</div>`;
 
 export const skeletonGrid = (n = 8) =>
@@ -427,14 +429,14 @@ export function productCard(p) {
     <div class="product-card__media">
       <a href="${page('product.html')}?id=${encodeURIComponent(p.id)}" aria-label="View ${escapeHtml(p.name)}">
         <img src="${img}" alt="${escapeHtml(p.name)} from ${escapeHtml(p.seller)}" loading="lazy" decoding="async"
-             data-emoji="${p.emoji || '🌿'}" data-label="${escapeHtml(p.name)}">
+             data-label="${escapeHtml(p.name)}">
       </a>
       <div class="product-card__tags">
-        ${p.verifiedSeller || p.verified ? '<span class="badge badge--green badge--verified">✅ Verified Farmer</span>' : ''}
+        ${p.verifiedSeller || p.verified ? '<span class="badge badge--green badge--verified">Verified Farmer</span>' : ''}
         ${p.quantity <= 0 ? '<span class="badge badge--danger">Out of Stock</span>' : ''}
       </div>
       <button class="fav-btn ${fav ? 'is-active' : ''}" data-action="toggle-fav" data-id="${p.id}"
-        aria-pressed="${fav}" aria-label="${fav ? 'Remove from saved products' : 'Save product'}">${fav ? '♥' : '♡'}</button>
+        aria-pressed="${fav}" aria-label="${fav ? 'Remove from saved products' : 'Save product'}">${fav ? '&#9829;' : '&#9825;'}</button>
     </div>
     <div class="product-card__body">
       <h3 class="product-card__title"><a href="${page('product.html')}?id=${encodeURIComponent(p.id)}">${escapeHtml(p.name)}</a></h3>
@@ -457,15 +459,14 @@ export function productCard(p) {
 }
 
 /* ------------------------------------------------------ IMAGE FALLBACK */
-export function placeholderImage(label = 'SokoShamba', emoji = '🌿') {
+export function placeholderImage(label = 'SokoShamba', emoji = '') {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500">
     <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0f5132"/><stop offset="100%" stop-color="#2f9e5f"/>
     </linearGradient></defs>
     <rect width="800" height="500" fill="url(#g)"/>
-    <text x="400" y="230" font-size="96" text-anchor="middle">${emoji}</text>
-    <text x="400" y="310" font-size="30" fill="#eafaf0" font-family="system-ui,sans-serif"
-      text-anchor="middle">${String(label).slice(0, 26)}</text>
+    <text x="400" y="260" font-size="28" fill="#eafaf0" font-family="system-ui,sans-serif"
+      text-anchor="middle" font-weight="600">${String(label).slice(0, 30)}</text>
   </svg>`;
   return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
 }
