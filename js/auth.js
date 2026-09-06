@@ -104,11 +104,14 @@ async function _doHydrate() {
 
 function verifyRedirect() {
   const origin = window.location.origin;
-  const inPages = window.location.pathname.includes('/pages/');
-  const base = inPages
-    ? window.location.pathname.replace(/\/pages\/.*$/, '/pages/')
-    : '/pages/';
-  return origin + base;
+  const pathname = window.location.pathname;
+
+  // If we're in /pages/, redirect to /pages/
+  // If we're at root, redirect to root
+  if (pathname.includes('/pages/')) {
+    return origin + pathname.replace(/\/pages\/.*$/, '/pages/');
+  }
+  return origin + '/';
 }
 
 /* ============================================================== EXPORT */
