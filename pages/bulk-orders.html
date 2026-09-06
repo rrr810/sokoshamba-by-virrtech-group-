@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bulk Orders — SokoShamba by VirrTech</title>
+<meta name="description" content="Place bulk orders for hotels, restaurants, schools and institutions. Get wholesale prices on farm produce.">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/reset.css">
+<link rel="stylesheet" href="../css/main.css"><link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/forms.css"><link rel="stylesheet" href="../css/pages.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div id="site-header"></div>
+<main id="main">
+  <section class="page-head" style="background:linear-gradient(135deg,#0f5132,#166534);color:#fff;padding:48px 0">
+    <div class="container">
+      <h1 style="color:#fff;font-size:2rem">📦 Bulk Orders</h1>
+      <p style="color:#dcfce7;max-width:600px">For hotels, restaurants, schools, hospitals and institutions. Get wholesale prices and scheduled deliveries directly from verified Kenyan farmers.</p>
+    </div>
+  </section>
+
+  <div class="container" style="padding-block:40px 60px">
+    <div class="grid-2 gap-6" style="align-items:start">
+      <!-- Benefits -->
+      <div>
+        <h2 style="margin-bottom:20px">Why Bulk Order on SokoShamba?</h2>
+        <div class="grid gap-4">
+          <div class="card card--pad" style="border-left:4px solid #166534">
+            <strong style="color:#0f5132">💰 Wholesale Prices</strong>
+            <p class="small muted mt-1">Direct from farmers — no middlemen. Save 15-30% compared to market prices.</p>
+          </div>
+          <div class="card card--pad" style="border-left:4px solid #2563eb">
+            <strong style="color:#1e40af">🚛 Scheduled Delivery</strong>
+            <p class="small muted mt-1">Set weekly or bi-weekly delivery schedules. We source and deliver on time, every time.</p>
+          </div>
+          <div class="card card--pad" style="border-left:4px solid #d97706">
+            <strong style="color:#92400e">✅ Quality Guaranteed</strong>
+            <p class="small muted mt-1">All produce is quality inspected at the farm depot before dispatch. Escrow-protected payments.</p>
+          </div>
+          <div class="card card--pad" style="border-left:4px solid #7c3aed">
+            <strong style="color:#6d28d9">📋 Invoice & Records</strong>
+            <p class="small muted mt-1">Official invoices for your accounting. Full order history and delivery receipts.</p>
+          </div>
+        </div>
+
+        <div class="alert alert--info mt-5" style="background:#f0fdf4;border-color:#bbf7d0">
+          <span style="font-size:1.4rem">📞</span>
+          <div>
+            <strong>Need a custom quote?</strong><br>
+            Call or WhatsApp us with your requirements:<br>
+            <a href="tel:+254740793959" style="font-weight:700;color:#0f5132">📞 +254 740 793 959</a> ·
+            <a href="https://wa.me/254740793959?text=Hi%20SokoShamba!%20I%20need%20a%20bulk%20order%20quote." target="_blank" style="font-weight:700;color:#16a34a">💬 WhatsApp</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quote Request Form -->
+      <div class="card card--pad" style="border:2px solid #0f5132">
+        <h2 style="margin-bottom:16px">Request Bulk Quote</h2>
+        <form id="bulkForm" novalidate>
+          <div class="field">
+            <label for="businessName">Business / Institution Name <span class="req">*</span></label>
+            <input class="input" id="businessName" placeholder="e.g. Sarova Hotels, Mama Opiyo's Kitchen" required>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="contactName">Contact Person <span class="req">*</span></label>
+              <input class="input" id="contactName" placeholder="Full name" required>
+            </div>
+            <div class="field">
+              <label for="contactPhone">Phone <span class="req">*</span></label>
+              <input class="input" id="contactPhone" type="tel" placeholder="0712345678" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="contactEmail">Email</label>
+            <input class="input" id="contactEmail" type="email" placeholder="orders@business.co.ke">
+          </div>
+          <div class="field">
+            <label for="produceNeeded">Produce Needed <span class="req">*</span></label>
+            <textarea class="input" id="produceNeeded" rows="4" placeholder="e.g. 20 bags maize weekly, 50 crates tomatoes, 100 trays eggs..." required></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="deliveryCounty">Delivery County</label>
+              <select class="select" id="deliveryCounty">
+                <option value="">Select County</option>
+                <option>Nairobi</option><option>Mombasa</option><option>Kisumu</option>
+                <option>Nakuru</option><option>Eldoret</option><option>Nyeri</option>
+                <option>Thika</option><option>Machakos</option><option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="frequency">Delivery Frequency</label>
+              <select class="select" id="frequency">
+                <option>Weekly</option><option>Bi-weekly</option><option>Monthly</option>
+                <option>One-time</option><option>Custom</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="notes">Additional Notes</label>
+            <textarea class="input" id="notes" rows="2" placeholder="Preferred delivery days, special packaging, quality requirements..."></textarea>
+          </div>
+          <button class="btn btn--primary btn--lg btn--block" type="submit" style="background:#0f5132;margin-top:8px">
+            📦 Request Bulk Quote
+          </button>
+        </form>
+        <div id="bulkSuccess" hidden>
+          <div class="alert alert--success mt-4">
+            <span>✅</span>
+            <div><strong>Quote request sent!</strong> Our team will call you within 24 hours with a custom quote.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="../js/app.js"></script>
+<script type="module">
+  import { toast } from '../js/ui.js';
+  const form = document.getElementById('bulkForm');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const business = document.getElementById('businessName').value.trim();
+    const name = document.getElementById('contactName').value.trim();
+    const phone = document.getElementById('contactPhone').value.trim();
+    const produce = document.getElementById('produceNeeded').value.trim();
+    if (!business || !name || !phone || !produce) { toast('Please fill in all required fields.', 'warn'); return; }
+
+    // Open WhatsApp with the quote details
+    const msg = `📦 SOKOSHAMBA BULK ORDER REQUEST\n\nBusiness: ${business}\nContact: ${name}\nPhone: ${phone}\n\nProduce Needed:\n${produce}\n\nSent from SokoShamba Bulk Orders`;
+    window.open(`https://wa.me/254740793959?text=${encodeURIComponent(msg)}`, '_blank');
+
+    form.hidden = true;
+    document.getElementById('bulkSuccess').hidden = false;
+    toast('Quote request sent via WhatsApp!', 'success');
+  });
+</script>
+</body>
+</html>

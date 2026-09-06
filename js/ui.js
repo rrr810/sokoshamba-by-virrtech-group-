@@ -62,7 +62,8 @@ const NAV_LINKS = [
   { label: 'Contact', href: 'pages/contact.html' },
   { label: 'Start Farming', href: 'pages/start-farming.html' },
   { label: 'Farm Tools', href: 'pages/farm-tools.html' },
-  { label: 'Services', href: 'pages/services.html' }
+  { label: 'Services', href: 'pages/services.html' },
+  { label: '📦 Bulk Orders', href: 'pages/bulk-orders.html' }
 ];
 
 /** Where each account type's "My Dashboard" link should point. */
@@ -268,7 +269,7 @@ export function renderFooter() {
             </a>
           </p>
         </div>
-        ${col('Marketplace', [['Browse Produce', page('marketplace.html')], ['Sell a Product', page('sell.html')], ['Agricultural Services', page('services.html')], ['Market Prices', page('market-prices.html')], ['My Orders', page('orders.html')]])}
+        ${col('Marketplace', [['Browse Produce', page('marketplace.html')], ['Sell a Product', page('sell.html')], ['📦 Bulk Orders', page('bulk-orders.html')], ['Agricultural Services', page('services.html')], ['Market Prices', page('market-prices.html')], ['My Orders', page('orders.html')]])}
         ${col('Tools & Resources', [['🌱 Start Farming', page('start-farming.html')], ['🛠️ Farm Tools', page('farm-tools.html')], ['🧮 Cost Calculator', page('calculator.html')], ['💰 Loan Calculator', page('loan-calculator.html')]])}
         ${col('Company & Leadership', [['Founder (Ryan Lagat)', page('founder.html')], ['About SokoShamba', page('about.html')], ['Contact Us', page('contact.html')], ['Create Account', page('register.html')], ['Sign In', page('login.html')]])}
         ${col('Support & Policies', [['Help Center & FAQ', page('help.html')], ['Customer Support', page('contact.html')], ['Privacy Policy', page('privacy.html')], ['Terms of Service', page('terms.html')]])}
@@ -429,7 +430,7 @@ export function productCard(p) {
              data-emoji="${p.emoji || '🌿'}" data-label="${escapeHtml(p.name)}">
       </a>
       <div class="product-card__tags">
-        ${p.verifiedSeller ? '<span class="badge badge--green badge--verified">Verified Farmer</span>' : ''}
+        ${p.verifiedSeller || p.verified ? '<span class="badge badge--green badge--verified">✅ Verified Farmer</span>' : ''}
         ${p.quantity <= 0 ? '<span class="badge badge--danger">Out of Stock</span>' : ''}
       </div>
       <button class="fav-btn ${fav ? 'is-active' : ''}" data-action="toggle-fav" data-id="${p.id}"
