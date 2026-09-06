@@ -66,7 +66,7 @@ function sendViaResend(to, subject, html, fromAddress = DEFAULT_FROM) {
   });
 }
 
-export default async function handler(req, res) {
+module.exports = async function(req, res) {
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }

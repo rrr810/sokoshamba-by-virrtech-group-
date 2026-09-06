@@ -2,7 +2,7 @@
  * verify-till-payment.js — Vercel Serverless Function
  * SokoShamba by VirrTech
  */
-export default function handler(req, res) {
+module.exports = function(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 

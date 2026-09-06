@@ -2,8 +2,5 @@
   "name": "sokoshamba-by-virrtech",
   "version": "2.0.0",
   "private": true,
-  "description": "SokoShamba by VirrTech — Kenyan AgriTech Marketplace",
-  "scripts": {
-    "dev": "echo 'Static site with Vercel API routes'"
-  }
+  "description": "SokoShamba by VirrTech — Kenyan AgriTech Marketplace"
 }

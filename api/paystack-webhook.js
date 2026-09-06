@@ -10,7 +10,7 @@ const PAYSTACK_SECRET = process.env.PAYSTACK_SECRET_KEY;
 const ZAPIER_URL = process.env.ZAPIER_WEBHOOK_URL;
 
 // Vercel needs raw body for signature verification
-export const config = { api: { bodyParser: { sizeLimit: '1mb' } } };
+const config = { api: { bodyParser: { sizeLimit: '1mb' } } };
 
 function forwardToZapier(payload) {
   if (!ZAPIER_URL) return Promise.resolve({ skipped: true });
@@ -33,7 +33,7 @@ function forwardToZapier(payload) {
   });
 }
 
-export default async function handler(req, res) {
+module.exports = async function(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
 
   if (!PAYSTACK_SECRET) {

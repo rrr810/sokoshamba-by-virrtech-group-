@@ -41,7 +41,7 @@ function verifyTransaction(reference) {
   });
 }
 
-export default async function handler(req, res) {
+module.exports = async function(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const { reference, accessToken } = req.method === 'GET' ? req.query : req.body;
