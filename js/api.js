@@ -158,7 +158,7 @@ const PRODUCT_SELECT = `
   id, seller_id, category_id, name, description, price, unit, quantity,
   county, sub_county, location, delivery_option, contact_preference,
   emoji, status, created_at,
-  seller:profiles(full_name, verified),
+  seller:profiles!products_seller_id_fkey(full_name, verified),
   images:product_images(url, position)
 `;
 
@@ -782,7 +782,7 @@ export const advisory = {
 /* -------------------------------------------------------------- SERVICES */
 const SERVICE_SELECT = `
   id, provider_id, type, name, description, price, unit, county, location, verified, rating, emoji,
-  provider:profiles(full_name)
+  provider:profiles!services_provider_id_fkey(full_name)
 `;
 
 export const services = {
@@ -1353,7 +1353,7 @@ export const reviews = {
     const sb = await getSupabase();
     let q = sb.from('reviews')
       .select(`id, rating, comment, review_type, created_at,
-               reviewer:profiles(full_name, county)`)
+               reviewer:profiles!reviews_reviewer_id_fkey(full_name, county)`)
       .order('created_at', { ascending: false }).limit(limit);
     if (subjectId) q = q.eq('subject_id', subjectId);
     if (productId) q = q.eq('product_id', productId);
