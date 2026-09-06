@@ -45,6 +45,7 @@ const stat = (label, value, meta, mod = '') =>
 const TABS = [
   ['order-lookup', '🔍 Order Ticket Tracker & Operations'],
   ['delivery-dispatch', '🚚 Smart Transport & Rider Dispatch'],
+  ['rider-payouts', '🏍️ Rider Payouts'],
   ['transport-rates', '⚙️ Transport Rates & Logistics Pricing'],
   ['farmer-payouts', '💸 Pending Farmer Payments'],
   ['payout-history', '📜 Payout History'],
@@ -613,6 +614,147 @@ Helpline: virrtech@gmail.com · +254 740 793 959`;
     return;
   }
 
+  /* ------------------------------------------- TAB: RIDER PAYOUTS */
+  if (tab === 'rider-payouts') {
+    const sb = await getSupabase();
+    let riderPayouts = [];
+    let completedJobs = [];
+
+    if (sb) {
+      // Get completed delivery jobs that need rider payouts
+      const { data: jobs } = await sb.from('delivery_jobs')
+        .select('*, orders!inner(id, reference, total, status, address)')
+        .in('status', ['delivered', 'confirmed'])
+        .order('delivered_at', { ascending: false })
+        .limit(50);
+      completedJobs = jobs || [];
+
+      // Get existing payouts
+      const { data: payouts } = await sb.from('payouts')
+        .select('*')
+        .eq('payout_type', 'rider')
+        .order('created_at', { ascending: false })
+        .limit(50);
+      riderPayouts = payouts || [];
+    }
+
+    const paidJobIds = new Set(riderPayouts.filter(p => p.status === 'completed').map(p => p.order_id));
+    const pendingJobs = completedJobs.filter(j => !paidJobIds.has(j.orders?.id));
+    const pendingTotal = pendingJobs.reduce((s, j) => s + Number(j.rider_earns || 0), 0);
+    const paidTotal = riderPayouts.filter(p => p.status === 'completed').reduce((s, p) => s + Number(p.amount || 0), 0);
+
+    panel.innerHTML = `
+      <div class="card__head flex justify-between items-center wrap gap-2" style="background:#f0fdf4">
+        <div>
+          <h2>🏍️ Rider Payout Management (${pendingJobs.length} pending)</h2>
+          <p class="small muted">Record M-Pesa disbursements to riders after completed deliveries.</p>
+        </div>
+        <div>
+          <span class="badge badge--warn" style="font-size:13px;padding:6px 12px">Pending: ${formatKES(pendingTotal)}</span>
+          <span class="badge badge--green ml-2" style="font-size:13px;padding:6px 12px">Paid: ${formatKES(paidTotal)}</span>
+        </div>
+      </div>
+      <div class="card__body">
+        ${pendingJobs.length ? `
+          <div class="alert alert--info mb-4" style="background:#fffbeb;border-color:#fde68a;color:#92400e">
+            <span>ℹ️</span>
+            <div><strong>Rider Payout Flow:</strong> After a rider delivers, send their earnings via M-Pesa, then click "Record Payout" to log it in Supabase.</div>
+          </div>
+          ${table(
+            ['Order Ref', 'Route', 'Cargo', 'Delivery Fee', 'Rider Earns (90%)', 'Delivered At', 'Action'],
+            pendingJobs.map(j => {
+              const order = j.orders || {};
+              return `<tr>
+                <td><strong>${escapeHtml(order.reference || '')}</strong></td>
+                <td><small>${escapeHtml(j.pickup_county || '')} → ${escapeHtml(j.dropoff_county || '')}</small></td>
+                <td><small>~${j.weight_kg || '?'} kg · ${escapeHtml(j.vehicle_type || '')}</small></td>
+                <td>${formatKES(j.fee_total || 0)}</td>
+                <td><strong style="color:var(--green-800)">${formatKES(j.rider_earns || 0)}</strong></td>
+                <td>${formatDate(j.delivered_at)}</td>
+                <td>
+                  <button class="btn btn--primary btn--sm" data-record-rider-payout
+                    data-job-id="${j.id}" data-order-id="${order.id || ''}"
+                    data-amount="${j.rider_earns || 0}" data-order-ref="${escapeHtml(order.reference || '')}">
+                    💸 Record Payout
+                  </button>
+                </td>
+              </tr>`;
+            }).join('')
+          )}
+        ` : `<div style="padding:40px;text-align:center">
+          <div style="font-size:3rem">🏍️</div>
+          <h3 class="mt-2">No pending rider payouts</h3>
+          <p class="muted small">When riders complete deliveries, they'll appear here.</p>
+        </div>`}
+
+        ${riderPayouts.filter(p => p.status === 'completed').length ? `
+          <h3 style="margin-top:32px;margin-bottom:12px;color:var(--green-800)">✅ Recorded Rider Payouts</h3>
+          ${table(
+            ['Order Ref', 'Amount', 'M-Pesa Phone', 'Receipt', 'Recorded By', 'Date'],
+            riderPayouts.filter(p => p.status === 'completed').map(p => `
+              <tr>
+                <td>${escapeHtml(p.order_id?.slice(0,8) || '')}</td>
+                <td><strong style="color:var(--green-800)">${formatKES(p.amount)}</strong></td>
+                <td>${escapeHtml(p.mpesa_phone || '')}</td>
+                <td>${escapeHtml(p.mpesa_receipt || 'Pending')}</td>
+                <td>${escapeHtml(p.processed_by || 'Admin')}</td>
+                <td>${formatDate(p.processed_at || p.created_at)}</td>
+              </tr>
+            `).join('')
+          )}
+        ` : ''}
+      </div>
+    `;
+
+    // Wire record payout buttons
+    panel.querySelectorAll('[data-record-rider-payout]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const jobId = btn.dataset.jobId;
+        const orderId = btn.dataset.orderId;
+        const amount = Number(btn.dataset.amount);
+        const orderRef = btn.dataset.orderRef;
+
+        // Ask for M-Pesa details
+        const phone = prompt(`Enter rider's M-Pesa phone number for ${formatKES(amount)} payout:`);
+        if (!phone) return;
+
+        const receipt = prompt('Enter M-Pesa transaction code (from your confirmation SMS):');
+        if (!receipt) return;
+
+        const yes = await confirmDialog({
+          title: 'Confirm Rider Payout',
+          message: `Record ${formatKES(amount)} payout to ${phone} for Order #${orderRef}? Receipt: ${receipt}`,
+          confirmLabel: 'Yes, Record Payout'
+        });
+        if (!yes) return;
+
+        try {
+          const sb = await getSupabase();
+          if (sb) {
+            await sb.from('payouts').insert({
+              order_id: orderId || null,
+              user_id: null, // rider id not stored in delivery_jobs.rider_id in this context
+              payout_type: 'rider',
+              amount,
+              mpesa_phone: phone,
+              mpesa_receipt: receipt,
+              status: 'completed',
+              notes: `Rider payout for Order #${orderRef}`,
+              processed_by: adminUser.fullName || 'Admin',
+              processed_at: new Date().toISOString()
+            });
+          }
+          toast(`✅ Rider payout of ${formatKES(amount)} recorded! Receipt: ${receipt}`, 'success');
+          show('rider-payouts');
+        } catch (e) {
+          console.error('[rider-payout]', e);
+          toast('Could not record payout. Try again.', 'error');
+        }
+      });
+    });
+    return;
+  }
+
   /* ------------------------------------------- TAB: LOGISTICS & TRANSPORT RATES */
   if (tab === 'transport-rates') {
     const rates = getActiveDeliveryRates();
@@ -899,6 +1041,26 @@ Helpline: virrtech@gmail.com · +254 740 793 959`;
           }).catch(() => {});
         }
 
+        // Record in payouts table
+        try {
+          const sb = await getSupabase();
+          if (sb) {
+            const farmerPhone = store.getOrders().find(o => o.id === orderId || o.reference === orderId)?.sellerPhone || '+254740793959';
+            await sb.from('payouts').insert({
+              order_id: null,
+              user_id: null,
+              payout_type: 'farmer',
+              amount,
+              mpesa_phone: farmerPhone,
+              mpesa_receipt: 'Manual M-Pesa',
+              status: 'completed',
+              notes: `Farmer payout for Order #${orderId}`,
+              processed_by: adminUser.fullName || 'Admin',
+              processed_at: new Date().toISOString()
+            });
+          }
+        } catch (e) { console.warn('[payout-record]', e); }
+
         const paidOrder = store.getOrders().find(o => o.id === orderId || o.reference === orderId) || {};
         triggerFarmerPayoutEmail({ ...paidOrder, id: orderId, reference: orderId }, amount).catch(e => console.warn('[email-dispatch]', e));
         toast(`✅ Payout of ${formatKES(amount)} for ${orderId} marked as completed!`, 'success');
@@ -910,32 +1072,46 @@ Helpline: virrtech@gmail.com · +254 740 793 959`;
 
   /* ------------------------------------------- TAB: PAYOUT HISTORY */
   if (tab === 'payout-history') {
-    let orderList = store.getOrders() || [];
-    const completed = orderList.filter(o => o.payout_status === 'paid' || o.payoutStatus === 'paid');
-    const totalDisbursed = completed.reduce((sum, o) => sum + (Number(o.farmer_net_payout || o.farmerNetPayout || o.subtotal) || 0), 0);
+    const sb = await getSupabase();
+    let allPayouts = [];
 
-    const historyRows = completed.map(o => `<tr>
-      <td><strong>${escapeHtml(o.seller_name || o.seller || 'Farmer')}</strong></td>
-      <td>${escapeHtml(o.reference || o.id)}</td>
-      <td><strong style="color:var(--green-800)">${formatKES(o.farmer_net_payout || o.farmerNetPayout || o.subtotal)}</strong></td>
-      <td>${escapeHtml(o.payout_by || o.payoutBy || 'Admin')}</td>
-      <td>${formatDate(o.payout_at || o.payoutAt || o.created_at)}</td>
-      <td><span class="badge badge--green">✅ Payout Disbursed</span></td>
-    </tr>`).join('');
+    if (sb) {
+      const { data } = await sb.from('payouts').select('*').order('created_at', { ascending: false }).limit(100);
+      allPayouts = data || [];
+    }
+
+    // Also include order-based payouts from local store
+    let orderList = store.getOrders() || [];
+    const completedOrders = orderList.filter(o => o.payout_status === 'paid' || o.payoutStatus === 'paid');
+
+    const totalFromPayouts = allPayouts.filter(p => p.status === 'completed').reduce((s, p) => s + Number(p.amount || 0), 0);
+    const totalFromOrders = completedOrders.reduce((s, o) => s + (Number(o.farmer_net_payout || o.farmerNetPayout || o.subtotal) || 0), 0);
+
+    const payoutRows = allPayouts.filter(p => p.status === 'completed').map(p => `
+      <tr>
+        <td><span class="badge badge--${p.payout_type === 'farmer' ? 'green' : 'info'}" style="text-transform:capitalize">${p.payout_type === 'farmer' ? '🧑‍🌾 Farmer' : '🏍️ Rider'}</span></td>
+        <td><strong>${formatKES(p.amount)}</strong></td>
+        <td>${escapeHtml(p.mpesa_phone || '')}</td>
+        <td>${escapeHtml(p.mpesa_receipt || 'Pending')}</td>
+        <td>${escapeHtml(p.processed_by || 'Admin')}</td>
+        <td>${formatDate(p.processed_at || p.created_at)}</td>
+        <td><span class="badge badge--green">✅ Paid</span></td>
+      </tr>
+    `).join('');
 
     panel.innerHTML = `
       <div class="card__head flex justify-between items-center wrap gap-2">
         <div>
-          <h2>📜 Completed Farmer Payout History (${completed.length})</h2>
-          <span class="badge badge--green">Audited Disbursements</span>
+          <h2>📜 Complete Payout Ledger (${allPayouts.filter(p => p.status === 'completed').length})</h2>
+          <span class="badge badge--green">All Farmer & Rider Disbursements</span>
         </div>
-        <div class="price" style="color:var(--green-800)">Total Disbursed: <strong>${formatKES(totalDisbursed)}</strong></div>
+        <div class="price" style="color:var(--green-800)">Total Disbursed: <strong>${formatKES(totalFromPayouts)}</strong></div>
       </div>
       <div class="card__body">
-        ${completed.length ? table(
-          ['Farmer', 'Order Ref', 'Net Amount Paid', 'Disbursed By', 'Disbursement Date', 'Receipt / Status'],
-          historyRows
-        ) : '<p class="muted" style="padding:28px;text-align:center">No completed farmer disbursements recorded yet.</p>'}
+        ${payoutRows ? table(
+          ['Type', 'Amount', 'M-Pesa Phone', 'Receipt', 'Processed By', 'Date', 'Status'],
+          payoutRows
+        ) : '<p class="muted" style="padding:28px;text-align:center">No payouts recorded yet. Use the Farmer Payments or Rider Payouts tabs to record disbursements.</p>'}
       </div>
     `;
     return;

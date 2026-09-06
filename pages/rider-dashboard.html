@@ -3,21 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rider Logistics Hub — SokoShamba by VirrTech</title>
-<meta name="description" content="Manage produce pickup and delivery jobs across Kenya with clear status updates.">
+<title>Rider Hub — SokoShamba by VirrTech</title>
 <link rel="icon" type="image/png" href="../images/favicon.png">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/reset.css">
 <link rel="stylesheet" href="../css/main.css"><link rel="stylesheet" href="../css/components.css">
 <link rel="stylesheet" href="../css/forms.css"><link rel="stylesheet" href="../css/dashboard.css">
 <link rel="stylesheet" href="../css/pages.css"><link rel="stylesheet" href="../css/responsive.css">
-<style>
-@keyframes spinFast {
-  100% { transform: rotate(360deg); }
-}
-.btn-refresh-spin { animation: spinFast 0.6s linear; }
-</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -25,10 +18,7 @@
 <main id="main">
   <div class="container" style="padding-block:var(--sp-4) var(--sp-8)">
     <div id="riderRoot">
-      <div style="padding:40px;text-align:center">
-        <div class="spinner" role="status"></div>
-        <p class="mt-3">Connecting to Rider Logistics Hub…</p>
-      </div>
+      <div style="padding:40px;text-align:center"><div class="spinner" role="status"></div><p class="mt-3">Loading Rider Hub…</p></div>
     </div>
   </div>
 </main>
@@ -38,649 +28,388 @@
 <script type="module">
   import { store } from '../js/state.js';
   import { getSupabase } from '../js/supabase-client.js';
-  import { formatKES, formatNumber, formatDate, escapeHtml, toast, confirmDialog } from '../js/ui.js';
+  import { formatKES, formatDate, escapeHtml, toast, confirmDialog } from '../js/ui.js';
+  import { getAccessToken } from '../js/guards.js';
 
   const root = document.getElementById('riderRoot');
+  const user = store.getUser();
+  const sb = await getSupabase();
 
-  async function renderRiderHub(isManualRefresh = false) {
-    const user = store.getUser() || { fullName: 'Kevin Kipchirchir', accountType: 'rider', county: 'Uasin Gishu & Nairobi', phone: '+254740793959' };
-    
-    // 1. Real orders from store
-    const allOrders = store.getOrders() || [];
-    
-    // 2. Delivery jobs from storage
-    const rawLocal = localStorage.getItem('sokoshamba:delivery-jobs');
-    let allJobs = rawLocal ? JSON.parse(rawLocal) : [];
+  // Redirect if not logged in
+  if (!user) {
+    root.innerHTML = `<div class="card card--pad text-center" style="padding:48px">
+      <div style="font-size:3rem">🔒</div>
+      <h2>Sign in required</h2>
+      <p class="muted">Log in as a Rider to access the Logistics Hub.</p>
+      <a class="btn btn--primary mt-3" href="login.html">Sign In →</a>
+    </div>`;
+    throw new Error('Not logged in');
+  }
 
-    // 3. Query Supabase for latest active orders in background
+  // Email dispatch helper
+  async function sendEmail(type, to, subject, order) {
     try {
-      const sb = await getSupabase();
-      if (sb) {
-        const { data: dbOrders } = await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(10);
-        if (dbOrders && dbOrders.length > 0) {
-          dbOrders.forEach(dbo => {
-            const exists = allOrders.some(o => o.reference === dbo.reference || o.id === dbo.reference || o.id === dbo.id);
-            if (!exists) {
-              allOrders.unshift({
-                id: dbo.reference || dbo.id,
-                reference: dbo.reference || dbo.id,
-                items: dbo.items || [{ name: 'Farm Produce Cargo', price: dbo.subtotal || 2000, qty: 1, unit: 'bag' }],
-                address: dbo.address || {},
-                status: dbo.status || 'Payment Received',
-                paymentMethod: dbo.payment_method || 'Paystack Live',
-                paymentStatus: dbo.payment_status || 'Paid',
-                subtotal: dbo.subtotal || 2000,
-                delivery: dbo.delivery_fee || 450,
-                total: dbo.total || 2450,
-                created_at: dbo.created_at
-              });
-            }
-          });
-        }
+      const accessToken = await getAccessToken();
+      const html = `<div style="font-family:system-ui;max-width:600px;margin:0 auto;padding:20px">
+        <div style="background:#0f5132;color:#fff;padding:24px;border-radius:12px 12px 0 0;text-align:center">
+          <h1 style="margin:0;font-size:20px">SokoShamba — ${type === 'buyer_dispatch' ? '🚚 Transport Dispatched!' : type === 'buyer_delivered' ? '✅ Order Delivered!' : '📦 Update'}</h1>
+        </div>
+        <div style="padding:24px;background:#fff;border:1px solid #e2e8f0;border-radius:0 0 12px 12px">
+          <p>${subject}</p>
+          <div style="text-align:center;margin-top:16px">
+            <a href="https://sokoshamba.co.ke/pages/order-details.html?id=${encodeURIComponent(order.reference || order.id)}" style="background:#0f5132;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:700;display:inline-block">Track Order</a>
+          </div>
+        </div>
+        <div style="text-align:center;padding:16px;font-size:11px;color:#94a3b8">SokoShamba by VirrTech · virrtech@gmail.com · +254 740 793 959</div>
+      </div>`;
+      await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, to, subject, html, orderRef: order.reference || order.id, accessToken })
+      });
+    } catch (e) { console.warn('[email]', e); }
+  }
+
+  // Fetch delivery jobs + orders from Supabase
+  async function fetchJobs() {
+    if (!sb) return { available: [], active: [], completed: [] };
+
+    try {
+      // Available jobs (no rider assigned yet)
+      const { data: avail } = await sb.from('delivery_jobs')
+        .select('*, orders!inner(id, reference, subtotal, total, status, buyer_id, seller_id, address, items:order_items(*))')
+        .eq('status', 'available')
+        .order('created_at', { ascending: false })
+        .limit(20);
+
+      // My active jobs (accepted or picked up)
+      const { data: active } = await sb.from('delivery_jobs')
+        .select('*, orders!inner(id, reference, subtotal, total, status, buyer_id, seller_id, address, items:order_items(*))')
+        .eq('rider_id', user.id)
+        .in('status', ['accepted', 'picked_up'])
+        .order('created_at', { ascending: false });
+
+      // My completed jobs
+      const { data: completed } = await sb.from('delivery_jobs')
+        .select('*, orders!inner(id, reference, total, status, address)')
+        .eq('rider_id', user.id)
+        .in('status', ['delivered', 'confirmed'])
+        .order('delivered_at', { ascending: false })
+        .limit(20);
+
+      // Fetch buyer/seller names for active/available jobs
+      const allJobs = [...(avail || []), ...(active || [])];
+      const userIds = new Set();
+      allJobs.forEach(j => {
+        if (j.orders?.buyer_id) userIds.add(j.orders.buyer_id);
+        if (j.orders?.seller_id) userIds.add(j.orders.seller_id);
+      });
+
+      let profiles = {};
+      if (userIds.size > 0) {
+        const { data: profs } = await sb.from('profiles')
+          .select('id, full_name, phone, county')
+          .in('id', [...userIds]);
+        (profs || []).forEach(p => { profiles[p.id] = p; });
       }
-    } catch (_) {}
 
-    // 4. Match and build jobs for unassigned/active orders
-    allOrders.forEach(o => {
-      const orderRef = o.reference || o.id;
-      let job = allJobs.find(j => j.order_id === orderRef || j.order_id === o.id || j.id === orderRef || j.orders?.reference === orderRef);
-      
-      const isPickup = o.deliveryType === 'pickup' || o.address?.type === 'pickup';
-      if (isPickup) return; // Skip self-pickup orders from rider job queue
+      return {
+        available: (avail || []).map(j => ({ ...j, _buyer: profiles[j.orders?.buyer_id], _seller: profiles[j.orders?.seller_id] })),
+        active: (active || []).map(j => ({ ...j, _buyer: profiles[j.orders?.buyer_id], _seller: profiles[j.orders?.seller_id] })),
+        completed: completed || []
+      };
+    } catch (e) {
+      console.error('[fetchJobs]', e);
+      return { available: [], active: [], completed: [] };
+    }
+  }
 
-      const fee = Number(o.delivery || o.delivery_fee || 450);
-      const riderCut = Math.round(fee * 0.90);
-      const sellerCounty = o.items?.[0]?.county || 'Uasin Gishu';
-      const dropoffLoc = (o.address?.town ? o.address.town + ', ' : '') + (o.address?.line || o.address?.county || 'Nairobi');
-
-      if (!job) {
-        job = {
-          id: 'JOB-' + String(orderRef).replace(/[^\d]/g, ''),
-          order_id: orderRef,
-          status: o.status === 'Rider Assigned' ? 'accepted' :
-                  o.status === 'Out for Delivery' ? 'picked_up' :
-                  o.status === 'Delivered' || o.status === 'Confirmed by Buyer' ? 'delivered' : 'available',
-          vehicle_type: o.vehicle || (o.items?.[0]?.unit?.includes('bag') ? 'Pickup / Van' : 'Boda-boda'),
-          distance_km: o.distanceKm || 15,
-          weight_kg: o.weightKg || 30,
-          fee_total: fee,
-          rider_earns: riderCut,
-          pickup_county: sellerCounty,
-          pickup_location: sellerCounty + ' Farm Depot',
-          dropoff_county: o.address?.county || 'Nairobi',
-          dropoff_location: dropoffLoc,
-          created_at: o.created_at || new Date().toISOString(),
-          orders: o
-        };
-        allJobs.unshift(job);
-      } else {
-        job.orders = o;
-        if (o.status === 'Rider Assigned' && job.status === 'available') job.status = 'accepted';
-        if (o.status === 'Out for Delivery') job.status = 'picked_up';
-        if (o.status === 'Delivered' || o.status === 'Confirmed by Buyer') job.status = 'delivered';
-      }
+  // Accept a delivery job
+  async function acceptJob(jobId, orderId) {
+    const yes = await confirmDialog({
+      title: 'Accept This Delivery Job?',
+      message: 'You will be responsible for picking up and delivering the produce. Proceed?',
+      confirmLabel: 'Yes, Accept Job'
     });
+    if (!yes) return;
 
-    localStorage.setItem('sokoshamba:delivery-jobs', JSON.stringify(allJobs));
+    try {
+      await sb.from('delivery_jobs').update({
+        rider_id: user.id,
+        status: 'accepted',
+        updated_at: new Date().toISOString()
+      }).eq('id', jobId).eq('status', 'available');
 
-    // Filter strictly by trips assigned to this rider (or all if admin)
-    const isUserAdmin = user.accountType === 'admin' || user.role === 'admin';
-    const myAssignedJobs = allJobs.filter(j => 
-      isUserAdmin || 
-      j.rider_id === user.id || 
-      (user.fullName && j.orders?.riderName?.toLowerCase().includes(user.fullName.toLowerCase())) ||
-      (user.phone && j.orders?.riderPhone?.includes(user.phone))
-    );
+      await sb.from('orders').update({
+        rider_id: user.id,
+        rider_assigned_at: new Date().toISOString(),
+        status: 'Rider Assigned'
+      }).eq('id', orderId);
 
-    const activeJobs = myAssignedJobs.filter(j => j.status === 'accepted' || j.status === 'picked_up' || j.status === 'out_for_delivery');
-    const completedJobs = myAssignedJobs.filter(j => j.status === 'delivered' || j.status === 'confirmed');
-    const totalEarned = completedJobs.reduce((s, j) => s + (Number(j.rider_earns) || 450), 0);
+      store.pushNotification({ type: 'order', title: 'Job Accepted', body: `You accepted delivery job. Proceed to farm pickup.` });
+      toast('🎉 Job accepted! Head to the farm depot for pickup.', 'success');
+      render();
+    } catch (e) {
+      console.error('[acceptJob]', e);
+      toast('Could not accept job. Try again.', 'error');
+    }
+  }
 
-    const hasActiveTrip = activeJobs.length > 0;
+  // Confirm pickup from farmer
+  async function confirmPickup(jobId, orderId) {
+    const yes = await confirmDialog({
+      title: 'Confirm Pickup from Farm',
+      message: 'Have you collected the produce from the farmer? This notifies the buyer that their order is in transit.',
+      confirmLabel: 'Yes, Picked Up'
+    });
+    if (!yes) return;
+
+    try {
+      const now = new Date().toISOString();
+      await sb.from('delivery_jobs').update({
+        status: 'picked_up',
+        pickup_at: now,
+        updated_at: now
+      }).eq('id', jobId);
+
+      await sb.from('orders').update({
+        status: 'Out for Delivery',
+        picked_up_at: now
+      }).eq('id', orderId);
+
+      // Get order details for email
+      const { data: order } = await sb.from('orders').select('*, items:order_items(*)').eq('id', orderId).single();
+      if (order?.address?.email) {
+        await sendEmail('buyer_dispatch', order.address.email,
+          `🚚 Your order #${order.reference} has been picked up from the farm and is on its way!`, order);
+      }
+
+      toast('📦 Produce picked up! Delivering to buyer now.', 'success');
+      render();
+    } catch (e) {
+      console.error('[confirmPickup]', e);
+      toast('Could not confirm pickup. Try again.', 'error');
+    }
+  }
+
+  // Confirm delivery to buyer
+  async function confirmDelivery(jobId, orderId) {
+    const yes = await confirmDialog({
+      title: 'Confirm Delivery to Buyer',
+      message: 'Have you handed over the produce to the buyer? This completes the delivery.',
+      confirmLabel: 'Yes, Delivered'
+    });
+    if (!yes) return;
+
+    try {
+      const now = new Date().toISOString();
+      await sb.from('delivery_jobs').update({
+        status: 'delivered',
+        delivered_at: now,
+        updated_at: now
+      }).eq('id', jobId);
+
+      await sb.from('orders').update({
+        status: 'Delivered',
+        delivery_confirmed_at: now
+      }).eq('id', orderId);
+
+      const { data: order } = await sb.from('orders').select('*, items:order_items(*)').eq('id', orderId).single();
+      if (order?.address?.email) {
+        await sendEmail('buyer_delivered', order.address.email,
+          `✅ Your order #${order.reference} has been delivered! Please confirm receipt.`, order);
+      }
+
+      toast('🎯 Delivery completed! Payment will be processed.', 'success');
+      render();
+    } catch (e) {
+      console.error('[confirmDelivery]', e);
+      toast('Could not confirm delivery. Try again.', 'error');
+    }
+  }
+
+  // Main render
+  async function render() {
+    root.innerHTML = `<div style="padding:40px;text-align:center"><div class="spinner" role="status"></div><p class="mt-3">Loading jobs…</p></div>`;
+
+    const { available, active, completed } = await fetchJobs();
+    const hasActiveTrip = active.length > 0;
 
     root.innerHTML = `
+      <!-- HEADER -->
       <div class="dash-header flex justify-between items-center wrap gap-3 mb-4">
         <div>
-          <h1 style="font-size:var(--fs-xl);margin-bottom:4px">Transporter Logistics Hub 🚛</h1>
-          <p class="muted small" style="margin:0">${escapeHtml(user.fullName || 'Transporter')} · Registered Carrier in <strong>${escapeHtml(user.county || 'Uasin Gishu')}</strong></p>
+          <h1 style="font-size:var(--fs-xl);margin-bottom:4px">🚛 Rider Logistics Hub</h1>
+          <p class="muted small" style="margin:0">${escapeHtml(user.fullName || 'Rider')} · ${escapeHtml(user.county || 'Kenya')}</p>
         </div>
-        <div class="flex gap-2 items-center wrap">
-          <span class="badge ${user.availability_status === 'offline' ? 'badge--light' : user.availability_status === 'in_transit' ? 'badge--warn' : 'badge--green'}" id="statusLiveBadge" style="font-size:13px;padding:6px 14px">
-            ${user.availability_status === 'offline' ? '⚪ Status: Offline' : user.availability_status === 'in_transit' ? '🟡 Status: In Transit' : '🟢 Status: Available for Jobs'}
-          </span>
-        </div>
+        <span class="badge ${hasActiveTrip ? 'badge--info' : 'badge--green'}" style="font-size:13px;padding:6px 14px">
+          ${hasActiveTrip ? '🟡 On a Delivery' : '🟢 Available for Jobs'}
+        </span>
       </div>
 
-      <!-- TRANSPORTER VEHICLE & CAPACITY PROFILE CARD -->
-      <section class="card card--pad mb-5" style="border:1.5px solid var(--green-600);background:#f8fafc">
-        <div class="flex justify-between items-center wrap gap-2 mb-3 pb-2" style="border-bottom:1px solid #e2e8f0">
-          <div>
-            <strong style="font-size:14px;color:#0f5132">🚛 Carrier Vehicle &amp; Payload Profile</strong>
-            <p class="small muted" style="margin:0">Admin uses your location and payload capacity to match bulk and express agricultural orders.</p>
-          </div>
-        </div>
-        <form id="riderProfileForm" class="grid-3 gap-3 small">
-          <div class="field" style="margin-bottom:0">
-            <label for="riderCounty">Operating Base County:</label>
-            <input class="input input--sm" id="riderCounty" value="${escapeHtml(user.county || 'Uasin Gishu')}" required>
-          </div>
-          <div class="field" style="margin-bottom:0">
-            <label for="riderVehicle">Vehicle Type &amp; Payload Capacity:</label>
-            <select class="select select--sm" id="riderVehicle">
-              <option value="Boda-boda (Motorcycle)|30" ${(user.vehicle || '').includes('Boda') ? 'selected' : ''}>🏍️ Boda-boda (Up to 30kg payload)</option>
-              <option value="Tuk-tuk / Cargo 3-Wheeler|250" ${(user.vehicle || '').includes('Tuk-tuk') ? 'selected' : ''}>🛺 Tuk-tuk (Up to 250kg payload)</option>
-              <option value="Pickup Truck / Van (1 Ton)|1000" ${(user.vehicle || '').includes('Pickup') || !user.vehicle ? 'selected' : ''}>🚚 Pickup Truck / Van (Up to 1,000kg / 10-11 bags)</option>
-              <option value="Canter / 3-Ton Truck|3500" ${(user.vehicle || '').includes('Canter') ? 'selected' : ''}>🚛 Canter / 3-Ton (Up to 3,500kg / 35-40 bags)</option>
-              <option value="Lorry / Fuso (10+ Tonnes)|15000" ${(user.vehicle || '').includes('Lorry') ? 'selected' : ''}>🚛 Lorry / Fuso (Bulk Cargo > 10 Tonnes)</option>
-            </select>
-          </div>
-          <div class="field" style="margin-bottom:0">
-            <label for="riderAvailability">Availability Status:</label>
-            <select class="select select--sm" id="riderAvailability">
-              <option value="available" ${user.availability_status !== 'offline' && user.availability_status !== 'in_transit' ? 'selected' : ''}>🟢 Available for Pickup</option>
-              <option value="in_transit" ${user.availability_status === 'in_transit' ? 'selected' : ''}>🟡 In Transit (On a Delivery)</option>
-              <option value="offline" ${user.availability_status === 'offline' ? 'selected' : ''}>⚪ Offline (Off Duty)</option>
-            </select>
-          </div>
-          <div style="grid-column: 1 / -1; text-align: right; margin-top: 8px">
-            <button class="btn btn--primary btn--sm" type="submit" id="btnSaveRiderProfile" style="background:#0f5132;font-weight:700">
-              💾 Save Profile &amp; Availability Status
-            </button>
-          </div>
-        </form>
-      </section>
-
+      <!-- STATS -->
       <div class="stat-grid mb-6">
-        <div class="stat"><p class="stat__label">Total Earned</p><p class="stat__value">${formatKES(totalEarned)}</p><p class="stat__meta">Completed trips</p></div>
-        <div class="stat stat--info"><p class="stat__label">Available Payout</p><p class="stat__value">${formatKES(totalEarned)}</p><p class="stat__meta">Admin disbursement</p></div>
-        <div class="stat ${activeJobs.length ? 'stat--gold' : ''}"><p class="stat__label">Active Deliveries</p><p class="stat__value">${activeJobs.length}</p><p class="stat__meta">${activeJobs.length ? 'Trip in progress' : 'Standby'}</p></div>
-        <div class="stat stat--info"><p class="stat__label">Incoming Orders</p><p class="stat__value">${availableJobs.length}</p><p class="stat__meta">Ready in pool</p></div>
+        <div class="stat"><p class="stat__label">Active Trips</p><p class="stat__value">${active.length}</p><p class="stat__meta">${hasActiveTrip ? 'In progress' : 'Standby'}</p></div>
+        <div class="stat stat--info"><p class="stat__label">Available Jobs</p><p class="stat__value">${available.length}</p><p class="stat__meta">Ready for pickup</p></div>
+        <div class="stat"><p class="stat__label">Completed</p><p class="stat__value">${completed.length}</p><p class="stat__meta">Delivered trips</p></div>
+        <div class="stat stat--gold"><p class="stat__label">Total Earned</p><p class="stat__value">${formatKES(completed.reduce((s, j) => s + Number(j.rider_earns || 0), 0))}</p><p class="stat__meta">Payout pending</p></div>
       </div>
 
-      <!-- ACTIVE DELIVERY TRIP -->
-      <section class="card mb-6" style="border:2px solid var(--green-600);background:#fff">
-        <div class="card__head" style="background:var(--green-50)">
-          <h2>🛵 Active Delivery Trip (${activeJobs.length})</h2>
-          <span class="badge ${activeJobs.length ? 'badge--green' : ''}">${activeJobs.length ? 'Trip In Progress' : 'Standby'}</span>
+      <!-- ACTIVE TRIP -->
+      ${active.length ? `
+      <section class="card mb-6" style="border:2px solid #2563eb">
+        <div class="card__head" style="background:#eff6ff">
+          <h2>🚚 Active Delivery (${active.length})</h2>
+          <span class="badge badge--info">In Progress</span>
         </div>
         <div class="card__body">
-          ${activeJobs.length ? activeJobs.map(j => {
-            const isPickedUp = j.status === 'picked_up' || j.status === 'out_for_delivery';
-            const orderRef = j.orders?.reference || j.order_id || 'Order';
-            const buyer = j.orders?.address || {};
-            const seller = j.orders?.seller || {};
+          ${active.map(j => {
+            const isPickedUp = j.status === 'picked_up';
+            const order = j.orders || {};
+            const buyer = j._buyer || {};
+            const seller = j._seller || {};
+            const address = order.address || {};
 
             return `
-            <div class="mb-4">
+            <div class="card card--pad mb-4" style="border:1.5px solid #bfdbfe">
               <div class="flex justify-between items-center wrap gap-2 mb-3">
                 <div>
-                  <strong style="font-size:var(--fs-md)">Trip ${escapeHtml(j.id)} · Order ${escapeHtml(orderRef)}</strong>
-                  <p class="small muted">Vehicle: <strong>${escapeHtml(j.vehicle_type || 'Pickup / Boda')}</strong> · Payout: <strong style="color:var(--green-800)">${formatKES(j.rider_earns || 450)}</strong></p>
+                  <strong style="font-size:var(--fs-md);color:#0f5132">Order #${escapeHtml(order.reference || '')}</strong>
+                  <span class="badge ${isPickedUp ? 'badge--info' : 'badge--warn'} ml-2">${isPickedUp ? '🛵 En Route to Buyer' : '🧑‍🌾 Heading to Farm'}</span>
                 </div>
-                <div>
-                  <span class="badge ${isPickedUp ? 'badge--info' : 'badge--warn'}">
-                    ${isPickedUp ? '🛵 On the Way to Buyer' : '🧑‍🌾 Heading to Farm Depot'}
-                  </span>
-                </div>
+                <strong style="color:var(--green-800)">${formatKES(j.rider_earns || 0)} payout</strong>
               </div>
 
               <div class="grid-2 gap-4 mb-4">
-                <div style="background:#f8fafc;padding:16px;border-radius:10px;border-left:4px solid var(--green-700)">
-                  <div class="flex justify-between items-center mb-2">
-                    <strong style="color:var(--green-900)">1. Farm Pickup (Seller)</strong>
-                    ${isPickedUp ? '<span class="badge badge--green">✅ Picked Up</span>' : '<span class="badge badge--warn">Pending Pickup</span>'}
-                  </div>
-                  <p class="small">
-                    <strong>Farmer Location:</strong><br>
-                    📍 ${escapeHtml(j.pickup_location || 'Farm Depot')}, ${escapeHtml(j.pickup_county || 'County')}
+                <!-- FARMER PICKUP -->
+                <div style="background:#f0fdf4;padding:16px;border-radius:10px;border-left:4px solid #166534">
+                  <strong style="color:#15803d;font-size:12px;text-transform:uppercase">1. Farm Pickup</strong>
+                  <p class="small mt-1">
+                    <strong>${escapeHtml(seller.full_name || 'Farmer')}</strong><br>
+                    📍 ${escapeHtml(j.pickup_location || j.pickup_county || 'Farm Depot')}<br>
+                    ${isPickedUp ? '<span class="badge badge--green">✅ Picked Up</span>' : '<span class="badge badge--warn">⏳ Awaiting Pickup</span>'}
                   </p>
-                  <div class="flex gap-2 mt-3">
-                    <a class="btn btn--outline btn--sm" href="tel:+254740793959">📞 Call SokoShamba Ops</a>
-                    ${!isPickedUp ? `<button class="btn btn--primary btn--sm" data-btn-pickup="${j.id}" data-order-id="${j.order_id}">✅ Confirm Pickup from Farm</button>` : '<span class="small muted">Produce in transit</span>'}
-                  </div>
+                  ${!isPickedUp ? `
+                    <button class="btn btn--primary btn--sm mt-2" data-pickup="${j.id}" data-order="${order.id}" style="background:#166534;width:100%">
+                      ✅ Confirm Pickup from Farm
+                    </button>
+                  ` : ''}
                 </div>
 
-                <div style="background:#f8fafc;padding:16px;border-radius:10px;border-left:4px solid var(--primary-600)">
-                  <div class="flex justify-between items-center mb-2">
-                    <strong style="color:var(--primary-900)">2. Buyer Drop-off</strong>
-                    <span class="badge ${isPickedUp ? 'badge--info' : 'badge--warn'}">${isPickedUp ? 'On the Way 🛵' : 'Next Step'}</span>
-                  </div>
-                  <p class="small">
-                    <strong>Buyer: ${escapeHtml(buyer.name || 'Buyer')}</strong><br>
-                    📍 ${escapeHtml(j.dropoff_county || buyer.county || 'Nairobi')} (exact address revealed on pickup)<br>
-                    📞 ${isPickedUp ? escapeHtml(buyer.phone || '+254 740 793 959') : '**** *** ' + String(buyer.phone || '959').slice(-3)}
+                <!-- BUYER DELIVERY -->
+                <div style="background:#eff6ff;padding:16px;border-radius:10px;border-left:4px solid #2563eb">
+                  <strong style="color:#1e40af;font-size:12px;text-transform:uppercase">2. Buyer Drop-off</strong>
+                  <p class="small mt-1">
+                    <strong>${escapeHtml(address.name || buyer.full_name || 'Buyer')}</strong><br>
+                    📍 ${escapeHtml(j.dropoff_location || address.town || '')}, ${escapeHtml(j.dropoff_county || address.county || '')}<br>
+                    📞 ${isPickedUp ? escapeHtml(address.phone || buyer.phone || '') : '**** *** ' + String(address.phone || buyer.phone || '000').slice(-3)}<br>
+                    ${isPickedUp ? '<span class="badge badge--info">🛵 On the Way</span>' : '<span class="badge badge--light">Next Step</span>'}
                   </p>
-                  <div class="flex gap-2 mt-3">
-                    ${isPickedUp ? `<a class="btn btn--outline btn--sm" href="tel:${escapeHtml(buyer.phone || '+254740793959')}">📞 Call Buyer</a>` : `<a class="btn btn--outline btn--sm" href="tel:+254740793959">📞 Call SokoShamba Ops</a>`}
-                    ${isPickedUp ? `<button class="btn btn--primary btn--sm" data-btn-deliver="${j.id}" data-order-id="${j.order_id}">🎯 Confirm Delivery to Buyer</button>` : ''}
-                  </div>
+                  ${isPickedUp ? `
+                    <button class="btn btn--primary btn--sm mt-2" data-deliver="${j.id}" data-order="${order.id}" style="background:#0f5132;width:100%">
+                      🎯 Confirm Delivery to Buyer
+                    </button>
+                  ` : ''}
                 </div>
               </div>
 
-              <div class="alert alert--info" style="background:#f0fdf4;border-color:var(--green-500);color:var(--green-950)">
-                <span style="font-size:1.4rem">💡</span>
-                <span class="small">Contact the buyer directly by phone when arriving at the delivery location. Admin assistance is available at <strong>+254 740 793 959</strong>.</span>
+              <!-- CARGO INFO -->
+              <div class="alert alert--info" style="background:#f8fafc;border-color:#e2e8f0">
+                <span class="small">
+                  📦 <strong>Cargo:</strong> ${(order.items || []).map(i => `${i.qty}× ${i.name_snapshot || i.name || 'item'}`).join(', ')}
+                  · ⚖️ ~${j.weight_kg || '?'} kg · 🛣️ ${j.distance_km || '?'} km · 🚛 ${escapeHtml(j.vehicle_type || 'Vehicle')}
+                </span>
               </div>
             </div>`;
-          }).join('') : `
-            <div style="padding:28px;text-align:center">
-              <div style="font-size:2.5rem" aria-hidden="true">🛵</div>
-              <h3 class="mt-2">No active trip right now</h3>
-              <p class="small muted mt-1">Claim an incoming order from the available pool below.</p>
-            </div>`}
+          }).join('')}
         </div>
-      </section>
+      </section>` : ''}
 
-      <!-- AVAILABLE JOBS POOL -->
+      <!-- AVAILABLE JOBS -->
       <section class="card mb-6">
         <div class="card__head flex justify-between items-center wrap gap-2">
-          <h2>📦 Available Delivery Jobs Pool (${availableJobs.length})</h2>
-          <div class="flex gap-2">
-            <button class="btn btn--outline btn--sm" id="btnRefreshPool" style="display:flex;align-items:center;gap:6px">
-              <span id="refreshIcon">🔄</span> Refresh Jobs
-            </button>
-          </div>
+          <h2>📦 Available Jobs Pool (${available.length})</h2>
+          <button class="btn btn--outline btn--sm" id="btnRefresh">🔄 Refresh</button>
         </div>
         <div class="card__body">
-          ${hasActiveTrip ? `
-            <div class="alert alert--info mb-4">
-              <span aria-hidden="true">⚠️</span>
-              <div><strong>Active trip in progress.</strong> Complete your current delivery to accept another job from the pool.</div>
-            </div>
-          ` : ''}
+          ${hasActiveTrip ? `<div class="alert alert--info mb-4"><span>⚠️</span><span> Complete your current delivery before accepting another job.</span></div>` : ''}
+          ${available.length ? available.map(j => {
+            const order = j.orders || {};
+            const buyer = j._buyer || {};
+            const seller = j._seller || {};
+            const address = order.address || {};
 
-          ${availableJobs.length ? `
-            <div class="grid gap-4">
-              ${availableJobs.map(j => `
-                <div class="card card--pad" style="border-left:4px solid var(--green-600);box-shadow:var(--shadow-sm);background:#fff">
-                  <div class="flex justify-between items-center wrap gap-2 mb-3">
-                    <div>
-                      <strong>Job ${escapeHtml(j.id)}</strong> · <span class="badge badge--light">${escapeHtml(j.vehicle_type || 'Pickup / Boda')}</span>
-                      <span class="badge badge--green ml-2">📍 New Order Placed</span>
-                    </div>
-                    <div class="price" style="font-size:var(--fs-lg);color:var(--green-800)">
-                      ${formatKES(j.rider_earns || 450)} <small style="font-size:12px;color:var(--ink-500)">payout</small>
-                    </div>
-                  </div>
-
-                  <div class="grid-2 gap-3 small mb-4">
-                    <div><span class="muted">📍 Pickup:</span> <strong>${escapeHtml(j.pickup_location)}, ${escapeHtml(j.pickup_county)}</strong></div>
-                    <div><span class="muted">🏁 Drop-off:</span> <strong>${escapeHtml(j.dropoff_location)}, ${escapeHtml(j.dropoff_county)}</strong></div>
-                    <div><span class="muted">🛣️ Est. Distance:</span> <strong>${j.distance_km || 15} km</strong></div>
-                    <div><span class="muted">⚖️ Cargo:</span> <strong>~${j.weight_kg || 20} kg produce</strong></div>
-                  </div>
-
-                  <div class="flex justify-between items-center wrap gap-2 pt-3" style="border-top:1px solid var(--border-light)">
-                    <span class="small muted">Order: <strong>${escapeHtml(j.orders?.reference || j.order_id || 'Order')}</strong></span>
-                    <button class="btn btn--primary btn--lg" data-btn-accept="${j.id}" data-order-id="${j.order_id}" ${hasActiveTrip ? 'disabled style="opacity:0.6"' : ''}>
-                      ${hasActiveTrip ? 'Active Trip in Progress' : `Accept Delivery Job (${formatKES(j.rider_earns || 450)})`}
-                    </button>
-                  </div>
+            return `
+            <div class="card card--pad mb-4" style="border-left:4px solid var(--green-600)">
+              <div class="flex justify-between items-center wrap gap-2 mb-3">
+                <div>
+                  <strong>Order #${escapeHtml(order.reference || '')}</strong>
+                  <span class="badge badge--green ml-2">📍 New Order</span>
+                  <span class="badge badge--light ml-1">🚛 ${escapeHtml(j.vehicle_type || 'Vehicle')}</span>
                 </div>
-              `).join('')}
-            </div>
-          ` : `
-            <div style="padding:28px;text-align:center">
-              <p class="muted">Waiting for new buyer orders. When a buyer chooses Home Delivery at checkout, the job appears here immediately!</p>
-            </div>`}
+                <strong style="color:var(--green-800);font-size:var(--fs-md)">${formatKES(j.rider_earns || 0)} <small style="font-size:11px;color:var(--ink-500)">payout</small></strong>
+              </div>
+              <div class="grid-2 gap-3 small mb-3">
+                <div><span class="muted">📍 Pickup:</span> <strong>${escapeHtml(j.pickup_location || j.pickup_county || 'Farm')}</strong></div>
+                <div><span class="muted">🏁 Drop-off:</span> <strong>${escapeHtml(j.dropoff_location || '')}, ${escapeHtml(j.dropoff_county || '')}</strong></div>
+                <div><span class="muted">🛣️ Distance:</span> <strong>${j.distance_km || '?'} km</strong></div>
+                <div><span class="muted">⚖️ Weight:</span> <strong>~${j.weight_kg || '?'} kg</strong></div>
+              </div>
+              <div style="border-top:1px solid var(--border);padding-top:12px">
+                <button class="btn btn--primary btn--lg btn-block" data-accept="${j.id}" data-order="${order.id}" ${hasActiveTrip ? 'disabled style="opacity:0.5"' : ''}>
+                  ${hasActiveTrip ? 'Complete Current Trip First' : `Accept Delivery Job (${formatKES(j.rider_earns || 0)})`}
+                </button>
+              </div>
+            </div>`;
+          }).join('') : `<p class="muted" style="padding:28px;text-align:center">No available jobs right now. New orders will appear here when buyers choose delivery.</p>`}
         </div>
       </section>
 
-      <!-- COMPLETED DELIVERIES HISTORY / PAYOUT STATEMENT -->
-      <section class="card mb-6" style="border:1.5px solid var(--green-600);background:#fff">
-        <div class="card__head flex justify-between items-center wrap gap-2" style="background:#f0fdf4">
-          <div>
-            <h2 style="color:var(--green-950);font-size:var(--fs-md)">💰 Rider Payout Statement &amp; Transaction Ledger (${completedJobs.length})</h2>
-            <p class="small muted">Audited record of all completed delivery trips and M-Pesa disbursements paid by SokoShamba Ltd.</p>
-          </div>
-          <div class="price" style="color:var(--green-800);font-size:var(--fs-md)">
-            Total Earned: <strong>${formatKES(totalEarned)}</strong>
-          </div>
+      <!-- COMPLETED HISTORY -->
+      <section class="card mb-6">
+        <div class="card__head">
+          <h2>📜 Completed Deliveries (${completed.length})</h2>
+          <strong style="color:var(--green-800)">Total: ${formatKES(completed.reduce((s, j) => s + Number(j.rider_earns || 0), 0))}</strong>
         </div>
         <div class="card__body">
-          ${completedJobs.length ? `
+          ${completed.length ? `
           <div class="table-wrap"><table class="data">
-            <thead><tr><th>Trip ID</th><th>Order Reference</th><th>Delivery Route</th><th>Fare Payout</th><th>Disbursement Status</th></tr></thead>
-            <tbody>
-              ${completedJobs.map(j => `
-                <tr>
-                  <td><strong>${escapeHtml(j.id)}</strong></td>
-                  <td>${escapeHtml(j.orders?.reference || j.order_id || 'Order')}</td>
-                  <td><small>${escapeHtml(j.pickup_county || 'Origin')} ➔ ${escapeHtml(j.dropoff_location || j.dropoff_county || 'Destination')}</small></td>
-                  <td><strong style="color:var(--green-800)">+${formatKES(j.rider_earns || 450)}</strong></td>
-                  <td>
-                    <span class="badge badge--green">✅ Paid by SokoShamba via M-Pesa</span><br>
-                    <small class="muted">3-Day Settlement Cleared</small>
-                  </td>
-                </tr>
-              `).join('')}
+            <thead><tr><th>Job</th><th>Order</th><th>Route</th><th>Payout</th><th>Status</th></tr></thead>
+            <tbody>${completed.map(j => `
+              <tr>
+                <td><strong>${escapeHtml(String(j.id).slice(0,8))}</strong></td>
+                <td>${escapeHtml(j.orders?.reference || '')}</td>
+                <td><small>${escapeHtml(j.pickup_county || '')} → ${escapeHtml(j.dropoff_county || '')}</small></td>
+                <td><strong style="color:var(--green-800)">${formatKES(j.rider_earns || 0)}</strong></td>
+                <td><span class="badge badge--green">✅ Delivered</span></td>
+              </tr>`).join('')}
             </tbody>
           </table></div>
-          ` : '<p class="muted small" style="padding:24px;text-align:center">No completed delivery trips yet. When you deliver orders, your official transport statement ledger will appear here.</p>'}
+          ` : '<p class="muted" style="padding:24px;text-align:center">No completed deliveries yet.</p>'}
         </div>
       </section>
     `;
 
-    document.getElementById('btnRefreshPool')?.addEventListener('click', () => {
-      const icon = document.getElementById('refreshIcon');
-      if (icon) icon.classList.add('btn-refresh-spin');
-      renderRiderHub(true);
-      setTimeout(() => {
-        if (icon) icon.classList.remove('btn-refresh-spin');
-        toast('Jobs pool refreshed!', 'info');
-      }, 400);
+    // Wire buttons
+    document.getElementById('btnRefresh')?.addEventListener('click', () => { render(); toast('Refreshed!', 'info'); });
+
+    document.querySelectorAll('[data-accept]').forEach(btn => {
+      btn.addEventListener('click', () => acceptJob(btn.dataset.accept, btn.dataset.order));
     });
 
-    document.querySelectorAll('[data-btn-accept]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (hasActiveTrip) {
-          toast('Please complete your current delivery before accepting another job.', 'warn');
-          return;
-        }
-
-        const jobId = btn.dataset.btnAccept;
-        const orderId = btn.dataset.orderId;
-
-        const raw = localStorage.getItem('sokoshamba:delivery-jobs');
-        let list = raw ? JSON.parse(raw) : [];
-        const job = list.find(j => j.id === jobId || j.order_id === orderId || j.orders?.reference === orderId);
-        if (job) {
-          job.status = 'accepted';
-          job.rider_id = user.id;
-          job.rider_name = user.fullName || 'Kevin Kipchirchir';
-          job.rider_phone = user.phone || '+254740793959';
-          localStorage.setItem('sokoshamba:delivery-jobs', JSON.stringify(list));
-        }
-
-        const order = store.getOrder(orderId) || store.getOrders().find(o => o.id === orderId || o.reference === orderId);
-        if (order) {
-          const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
-          const timeline = order.timeline || [];
-          timeline.push({ label: `Rider assigned (${user.fullName})`, at: now });
-          store.updateOrder(order.id || orderId, {
-            status: 'Rider Assigned',
-            riderName: user.fullName,
-            riderPhone: user.phone || '+254740793959',
-            timeline
-          });
-        }
-
-        toast('🎉 Delivery Job Claimed! Proceed to farm pickup.', 'success');
-            document.getElementById('riderProfileForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const county = document.getElementById('riderCounty')?.value.trim() || 'Uasin Gishu';
-      const [vehicle, capStr] = (document.getElementById('riderVehicle')?.value || 'Pickup Truck / Van (1 Ton)|1000').split('|');
-      const availability = document.getElementById('riderAvailability')?.value || 'available';
-      const payloadCap = Number(capStr) || 1000;
-
-      const updatedUser = {
-        ...user,
-        county,
-        vehicle,
-        payload_capacity_kg: payloadCap,
-        availability_status: availability
-      };
-
-      store.setUser(updatedUser);
-
-      getSupabase().then(sb => {
-        if (!sb || !user.id) return;
-        sb.from('profiles').update({
-          county,
-          location: county,
-          vehicle_type: vehicle,
-          payload_capacity_kg: payloadCap,
-          availability_status: availability
-        }).eq('id', user.id);
-      }).catch(() => {});
-
-      toast(`✅ Transporter profile updated: ${vehicle} (${availability})!`, 'success');
-      renderRiderHub();
+    document.querySelectorAll('[data-pickup]').forEach(btn => {
+      btn.addEventListener('click', () => confirmPickup(btn.dataset.pickup, btn.dataset.order));
     });
 
-    renderRiderHub();
-      });
-    });
-
-    document.querySelectorAll('[data-btn-pickup]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const jobId = btn.dataset.btnPickup;
-        const orderId = btn.dataset.orderId;
-
-        const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
-        const raw = localStorage.getItem('sokoshamba:delivery-jobs');
-        let list = raw ? JSON.parse(raw) : [];
-        const job = list.find(j => j.id === jobId || j.order_id === orderId || j.orders?.reference === orderId);
-        if (job) {
-          job.status = 'picked_up';
-          job.pickup_at = now;
-          localStorage.setItem('sokoshamba:delivery-jobs', JSON.stringify(list));
-        }
-
-        const order = store.getOrder(orderId) || store.getOrders().find(o => o.id === orderId || o.reference === orderId);
-        if (order) {
-          const timeline = order.timeline || [];
-          timeline.push({ label: 'Produce picked up from farm depot · Out for delivery 🚚', at: now });
-          store.updateOrder(order.id || orderId, {
-            status: 'Out for Delivery',
-            timeline
-          });
-        }
-
-        toast('📦 Marked as Picked Up! Proceed to buyer drop-off.', 'success');
-            document.getElementById('riderProfileForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const county = document.getElementById('riderCounty')?.value.trim() || 'Uasin Gishu';
-      const [vehicle, capStr] = (document.getElementById('riderVehicle')?.value || 'Pickup Truck / Van (1 Ton)|1000').split('|');
-      const availability = document.getElementById('riderAvailability')?.value || 'available';
-      const payloadCap = Number(capStr) || 1000;
-
-      const updatedUser = {
-        ...user,
-        county,
-        vehicle,
-        payload_capacity_kg: payloadCap,
-        availability_status: availability
-      };
-
-      store.setUser(updatedUser);
-
-      getSupabase().then(sb => {
-        if (!sb || !user.id) return;
-        sb.from('profiles').update({
-          county,
-          location: county,
-          vehicle_type: vehicle,
-          payload_capacity_kg: payloadCap,
-          availability_status: availability
-        }).eq('id', user.id);
-      }).catch(() => {});
-
-      toast(`✅ Transporter profile updated: ${vehicle} (${availability})!`, 'success');
-      renderRiderHub();
-    });
-
-    renderRiderHub();
-      });
-    });
-
-    document.querySelectorAll('[data-btn-deliver]').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const jobId = btn.dataset.btnDeliver;
-        const orderId = btn.dataset.orderId;
-
-        const yes = await confirmDialog({
-          title: 'Confirm Delivery',
-          message: 'Have you handed over the produce safely to the buyer?',
-          confirmLabel: 'Yes, Delivered'
-        });
-        if (!yes) return;
-
-        const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
-        const raw = localStorage.getItem('sokoshamba:delivery-jobs');
-        let list = raw ? JSON.parse(raw) : [];
-        const job = list.find(j => j.id === jobId || j.order_id === orderId || j.orders?.reference === orderId);
-        if (job) {
-          job.status = 'delivered';
-          job.delivered_at = now;
-          localStorage.setItem('sokoshamba:delivery-jobs', JSON.stringify(list));
-        }
-
-        const order = store.getOrder(orderId) || store.getOrders().find(o => o.id === orderId || o.reference === orderId);
-        if (order) {
-          const timeline = order.timeline || [];
-          timeline.push({ label: 'Rider delivered produce to buyer 🎯', at: now });
-          store.updateOrder(order.id || orderId, {
-            status: 'Delivered',
-            timeline
-          });
-        }
-
-        toast('🎯 Delivery Completed! Payment added to your earnings balance.', 'success');
-            document.getElementById('riderProfileForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const county = document.getElementById('riderCounty')?.value.trim() || 'Uasin Gishu';
-      const [vehicle, capStr] = (document.getElementById('riderVehicle')?.value || 'Pickup Truck / Van (1 Ton)|1000').split('|');
-      const availability = document.getElementById('riderAvailability')?.value || 'available';
-      const payloadCap = Number(capStr) || 1000;
-
-      const updatedUser = {
-        ...user,
-        county,
-        vehicle,
-        payload_capacity_kg: payloadCap,
-        availability_status: availability
-      };
-
-      store.setUser(updatedUser);
-
-      getSupabase().then(sb => {
-        if (!sb || !user.id) return;
-        sb.from('profiles').update({
-          county,
-          location: county,
-          vehicle_type: vehicle,
-          payload_capacity_kg: payloadCap,
-          availability_status: availability
-        }).eq('id', user.id);
-      }).catch(() => {});
-
-      toast(`✅ Transporter profile updated: ${vehicle} (${availability})!`, 'success');
-      renderRiderHub();
-    });
-
-    renderRiderHub();
-      });
+    document.querySelectorAll('[data-deliver]').forEach(btn => {
+      btn.addEventListener('click', () => confirmDelivery(btn.dataset.deliver, btn.dataset.order));
     });
   }
 
-  store.subscribe((event) => {
-    if (['orders', 'delivery-jobs'].includes(event)) {
-          document.getElementById('riderProfileForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const county = document.getElementById('riderCounty')?.value.trim() || 'Uasin Gishu';
-      const [vehicle, capStr] = (document.getElementById('riderVehicle')?.value || 'Pickup Truck / Van (1 Ton)|1000').split('|');
-      const availability = document.getElementById('riderAvailability')?.value || 'available';
-      const payloadCap = Number(capStr) || 1000;
+  render();
 
-      const updatedUser = {
-        ...user,
-        county,
-        vehicle,
-        payload_capacity_kg: payloadCap,
-        availability_status: availability
-      };
-
-      store.setUser(updatedUser);
-
-      getSupabase().then(sb => {
-        if (!sb || !user.id) return;
-        sb.from('profiles').update({
-          county,
-          location: county,
-          vehicle_type: vehicle,
-          payload_capacity_kg: payloadCap,
-          availability_status: availability
-        }).eq('id', user.id);
-      }).catch(() => {});
-
-      toast(`✅ Transporter profile updated: ${vehicle} (${availability})!`, 'success');
-      renderRiderHub();
-    });
-
-    renderRiderHub();
-    }
-  });
-
-  window.addEventListener('storage', () => {
-        document.getElementById('riderProfileForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const county = document.getElementById('riderCounty')?.value.trim() || 'Uasin Gishu';
-      const [vehicle, capStr] = (document.getElementById('riderVehicle')?.value || 'Pickup Truck / Van (1 Ton)|1000').split('|');
-      const availability = document.getElementById('riderAvailability')?.value || 'available';
-      const payloadCap = Number(capStr) || 1000;
-
-      const updatedUser = {
-        ...user,
-        county,
-        vehicle,
-        payload_capacity_kg: payloadCap,
-        availability_status: availability
-      };
-
-      store.setUser(updatedUser);
-
-      getSupabase().then(sb => {
-        if (!sb || !user.id) return;
-        sb.from('profiles').update({
-          county,
-          location: county,
-          vehicle_type: vehicle,
-          payload_capacity_kg: payloadCap,
-          availability_status: availability
-        }).eq('id', user.id);
-      }).catch(() => {});
-
-      toast(`✅ Transporter profile updated: ${vehicle} (${availability})!`, 'success');
-      renderRiderHub();
-    });
-
-    renderRiderHub();
-  });
-
-      document.getElementById('riderProfileForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const county = document.getElementById('riderCounty')?.value.trim() || 'Uasin Gishu';
-      const [vehicle, capStr] = (document.getElementById('riderVehicle')?.value || 'Pickup Truck / Van (1 Ton)|1000').split('|');
-      const availability = document.getElementById('riderAvailability')?.value || 'available';
-      const payloadCap = Number(capStr) || 1000;
-
-      const updatedUser = {
-        ...user,
-        county,
-        vehicle,
-        payload_capacity_kg: payloadCap,
-        availability_status: availability
-      };
-
-      store.setUser(updatedUser);
-
-      getSupabase().then(sb => {
-        if (!sb || !user.id) return;
-        sb.from('profiles').update({
-          county,
-          location: county,
-          vehicle_type: vehicle,
-          payload_capacity_kg: payloadCap,
-          availability_status: availability
-        }).eq('id', user.id);
-      }).catch(() => {});
-
-      toast(`✅ Transporter profile updated: ${vehicle} (${availability})!`, 'success');
-      renderRiderHub();
-    });
-
-    renderRiderHub();
+  // Auto-refresh every 15 seconds
+  setInterval(() => render(), 15000);
 </script>
 </body>
 </html>

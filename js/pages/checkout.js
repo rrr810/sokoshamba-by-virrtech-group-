@@ -401,10 +401,12 @@ function paymentStep() {
 
       store.addOrder(orderObj);
 
+      let orderDbId = null;
+
       try {
         const sb = await getSupabase();
         if (sb) {
-          await sb.from('orders').insert({
+          const { data: insertedOrder, error: orderErr } = await sb.from('orders').insert({
             reference: orderRef,
             buyer_id: user?.id || null,
             seller_id: sellerId,
@@ -422,9 +424,35 @@ function paymentStep() {
             mpesa_receipt: receiptCode,
             address: delivery,
             timeline: orderObj.timeline
-          });
+          }).select('id').single();
+
+          if (!orderErr && insertedOrder) {
+            orderDbId = insertedOrder.id;
+
+            // Create delivery job for riders to accept
+            const vehicle = getRecommendedVehicle(deliveryOpts.weightKg);
+            const riderPayout = Math.round(fin.deliveryFee * 0.90);
+            const platformCut = fin.deliveryFee - riderPayout;
+
+            await sb.from('delivery_jobs').insert({
+              order_id: insertedOrder.id,
+              status: 'available',
+              vehicle_type: vehicle.name || 'Boda-boda',
+              distance_km: deliveryOpts.distanceKm,
+              weight_kg: deliveryOpts.weightKg,
+              fee_total: fin.deliveryFee,
+              rider_earns: riderPayout,
+              platform_earns: platformCut,
+              pickup_county: sellerCounty,
+              pickup_location: (items[0]?.location || 'Eldoret') + ', ' + sellerCounty + ' Farm Depot',
+              dropoff_county: delivery?.county || 'Nairobi',
+              dropoff_location: (delivery?.town || '') + ', ' + (delivery?.line || '')
+            });
+          }
         }
-      } catch (_) {}
+      } catch (e) {
+        console.warn('[checkout] Supabase insert note:', e);
+      }
 
       cart.clear();
       refreshHeaderBadges();
