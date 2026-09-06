@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help Center &amp; FAQ — SokoShamba</title>
+<meta name="description" content="Find answers to common questions about buying, selling, rider deliveries, payments, and farm tools on SokoShamba.">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/reset.css">
+<link rel="stylesheet" href="../css/main.css"><link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/forms.css"><link rel="stylesheet" href="../css/pages.css">
+<link rel="stylesheet" href="../css/responsive.css">
+<style>
+.faq-accordion {
+  display: grid;
+  gap: var(--sp-4);
+}
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: border-color var(--dur-fast);
+}
+.faq-item:hover {
+  border-color: var(--green-600);
+}
+.faq-question {
+  width: 100%;
+  padding: 18px 20px;
+  background: none;
+  border: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  font-family: inherit;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--ink-900);
+  cursor: pointer;
+}
+.faq-question::after {
+  content: '+';
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: var(--green-700);
+  transition: transform var(--dur-fast);
+  margin-left: 12px;
+}
+.faq-item.open .faq-question::after {
+  content: '−';
+}
+.faq-answer {
+  display: none;
+  padding: 0 20px 18px;
+  color: var(--ink-700);
+  line-height: 1.6;
+  border-top: 1px solid var(--border-light);
+  padding-top: 14px;
+}
+.faq-item.open .faq-answer {
+  display: block;
+}
+.help-category-btn {
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--dur-fast);
+}
+.help-category-btn.active, .help-category-btn:hover {
+  background: var(--green-700);
+  color: #fff;
+  border-color: var(--green-700);
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div id="site-header"></div>
+<main id="main">
+  <section class="page-head">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Help Center</span></nav>
+      <h1>Help Center &amp; FAQ</h1>
+      <p>Answers to common questions about buying, selling, rider deliveries, payments, and using SokoShamba.</p>
+    </div>
+  </section>
+
+  <div class="container" style="padding-block:var(--sp-6) var(--sp-8)">
+    <div class="search-box mb-6" style="max-width:600px;margin-inline:auto">
+      <input class="input" id="faqSearch" type="search" placeholder="🔍 Search help topics (e.g. M-Pesa, delivery, rider, refund, listings)…" style="padding:14px 18px;font-size:var(--fs-base)">
+    </div>
+
+    <div class="flex wrap gap-2 justify-center mb-6" id="faqFilters">
+      <button class="help-category-btn active" data-cat="all">All Topics</button>
+      <button class="help-category-btn" data-cat="buyers">🛒 Buyers & Orders</button>
+      <button class="help-category-btn" data-cat="farmers">🧑‍🌾 Farmers & Sellers</button>
+      <button class="help-category-btn" data-cat="riders">🚛 Riders & Transport</button>
+      <button class="help-category-btn" data-cat="payments">💳 Payments & M-Pesa</button>
+      <button class="help-category-btn" data-cat="tools">🧮 Farm Tools</button>
+    </div>
+
+    <div class="faq-accordion" id="faqContainer">
+      <!-- Buyers -->
+      <article class="faq-item" data-cat="buyers">
+        <button class="faq-question">How do I buy produce or inputs on SokoShamba?</button>
+        <div class="faq-answer">
+          Browse the <a href="marketplace.html">Marketplace</a>, filter by category or your county, select items, and add them to your cart. Proceed to checkout, specify your delivery address in Kenya, and pay securely via M-Pesa or card. You'll receive real-time order tracking and rider updates.
+        </div>
+      </article>
+
+      <article class="faq-item" data-cat="buyers">
+        <button class="faq-question">How does buyer payment protection work?</button>
+        <div class="faq-answer">
+          When you pay for an order, the funds are held securely in escrow until you inspect and confirm receipt of your produce. Once you click "Yes, I received it", funds are released to the farmer and delivery rider. If there's an issue with quality or quantity, you can tap "Dispute" to halt payout and request support.
+        </div>
+      </article>
+
+      <!-- Farmers -->
+      <article class="faq-item" data-cat="farmers">
+        <button class="faq-question">How do I list my harvest or produce for sale?</button>
+        <div class="faq-answer">
+          Sign up or log in as a <strong>Farmer</strong> or <strong>Supplier</strong>, go to <a href="sell.html">Sell a Product</a>, upload clear photos of your produce, set your price per unit (e.g. KES 4,200 per 90kg bag), specify available stock and location. Your listing is immediately visible to thousands of registered buyers across Kenya.
+        </div>
+      </article>
+
+      <article class="faq-item" data-cat="farmers">
+        <button class="faq-question">When and how do farmers receive their payout?</button>
+        <div class="faq-answer">
+          As soon as the buyer confirms delivery (or automatically 72 hours after delivery confirmation), the earnings are credited directly to your SokoShamba wallet and disbursed to your registered M-Pesa phone number or bank account.
+        </div>
+      </article>
+
+      <!-- Riders -->
+      <article class="faq-item" data-cat="riders">
+        <button class="faq-question">How can transporters and boda boda riders get delivery jobs?</button>
+        <div class="faq-answer">
+          Register with a <strong>Rider / Transport</strong> account. Open your <a href="rider-dashboard.html">Rider Dashboard</a> to view available delivery jobs in your county. Each job displays the pickup farm location, buyer drop-off location, cargo weight, and your delivery payout. Tap <strong>Accept Job</strong>, pick up the produce from the farmer, and navigate to the drop-off location using the interactive route map.
+        </div>
+      </article>
+
+      <article class="faq-item" data-cat="riders">
+        <button class="faq-question">How do riders get paid for deliveries?</button>
+        <div class="faq-answer">
+          Delivery fees are calculated based on distance and vehicle type (Boda Boda, Pickup, Lorry). Once the order is delivered and confirmed, the delivery fee is released into your rider balance for instant M-Pesa payout.
+        </div>
+      </article>
+
+      <!-- Payments -->
+      <article class="faq-item" data-cat="payments">
+        <button class="faq-question">Which payment methods are supported?</button>
+        <div class="faq-answer">
+          We support <strong>M-Pesa STK Push</strong> (instant prompt on your Safaricom phone) and <strong>Debit/Credit cards</strong> (Visa, Mastercard) processed securely through Paystack.
+        </div>
+      </article>
+
+      <article class="faq-item" data-cat="payments">
+        <button class="faq-question">What if an M-Pesa payment fails or times out?</button>
+        <div class="faq-answer">
+          If your STK push times out or you entered the wrong PIN, you can easily tap "Complete payment" on your <a href="orders.html">Orders page</a> to retry without losing your order details.
+        </div>
+      </article>
+
+      <!-- Farm Tools -->
+      <article class="faq-item" data-cat="tools">
+        <button class="faq-question">How does the Farm Cost Calculator work?</button>
+        <div class="faq-answer">
+          Our <a href="calculator.html">Farm Cost Calculator</a> allows you to select your crop or livestock, acreage, and input costs (seeds, fertilizer, labor, irrigation). It generates projected yields, expected gross revenue, total production cost, and your break-even selling price before you plant.
+        </div>
+      </article>
+
+      <article class="faq-item" data-cat="tools">
+        <button class="faq-question">What is the "Start Farming" advisor?</button>
+        <div class="faq-answer">
+          The <a href="start-farming.html">Start Farming</a> tool is designed for beginners and commercial farmers looking to diversify. Answer 5 quick questions about your land size, budget, county, and water access to receive a personalized crop recommendation and week-by-week farming calendar.
+        </div>
+      </article>
+    </div>
+
+    <!-- Contact Banner -->
+    <div class="cta-band mt-8" style="background:var(--green-900);color:#fff;border-radius:var(--radius-lg);padding:var(--sp-6);text-align:center">
+      <h3 style="color:#fff;font-size:var(--fs-lg)">Still need help?</h3>
+      <p style="color:#cfe6d9;max-width:500px;margin:10px auto 20px">Our Kenyan agribusiness support team is ready to assist you via WhatsApp, phone, or email.</p>
+      <div class="flex wrap gap-3 justify-center">
+        <a class="btn btn--light btn--lg" href="https://wa.me/254740793959?text=Hi%20SokoShamba%20Support!%20I%20need%20help%20with%3A" target="_blank" rel="noopener">💚 Chat on WhatsApp</a>
+        <a class="btn btn--outline btn--lg" href="contact.html" style="color:#fff;border-color:rgba(255,255,255,.4)">Send Support Ticket</a>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="../js/app.js"></script>
+<script type="module">
+  import { qs, qsa } from '../js/ui.js';
+  
+  // Accordion toggle
+  qsa('.faq-question').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      item.classList.toggle('open');
+    });
+  });
+
+  // Filter by category
+  const filterBtns = qsa('#faqFilters button');
+  const items = qsa('.faq-item');
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const cat = btn.dataset.cat;
+      items.forEach((item) => {
+        if (cat === 'all' || item.dataset.cat === cat) {
+          item.style.display = 'block';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // Live search
+  const search = qs('#faqSearch');
+  if (search) {
+    search.addEventListener('input', (e) => {
+      const term = e.target.value.trim().toLowerCase();
+      items.forEach((item) => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(term) ? 'block' : 'none';
+      });
+    });
+  }
+</script>
+</body>
+</html>

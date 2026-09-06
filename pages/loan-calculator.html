@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agri-Loan Calculator — SokoShamba</title>
+<meta name="description" content="Calculate loan repayments, seasonal grace periods and interest rates for Kenyan farm investments.">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/reset.css">
+<link rel="stylesheet" href="../css/main.css"><link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/forms.css"><link rel="stylesheet" href="../css/pages.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div id="site-header"></div>
+<main id="main">
+  <section class="page-head">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="farm-tools.html">Farm Tools</a><span>/</span><span>Loan Calculator</span></nav>
+      <h1>Agri-Loan &amp; Financing Calculator</h1>
+      <p>Estimate monthly repayments, total interest, and seasonal harvest repayment schedules.</p>
+    </div>
+  </section>
+
+  <div class="container" style="padding-block:var(--sp-6) var(--sp-8)">
+    <div class="cart-layout">
+      <div class="card card--pad">
+        <h2 style="font-size:var(--fs-md)" class="mb-4">Loan Parameters</h2>
+        <form id="loanForm" class="grid gap-4">
+          <div class="field">
+            <label for="loanAmount">Loan Amount (KES)</label>
+            <input class="input" id="loanAmount" type="number" value="100000" min="5000" step="5000" required>
+            <small class="muted">e.g. KES 100,000 for fertilizer &amp; seeds</small>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="interestRate">Annual Interest Rate (%)</label>
+              <input class="input" id="interestRate" type="number" value="13.5" min="1" max="50" step="0.5" required>
+            </div>
+            <div class="field">
+              <label for="loanTerm">Loan Term (Months)</label>
+              <select class="select" id="loanTerm">
+                <option value="3">3 Months (Short season)</option>
+                <option value="6" selected>6 Months (Single season)</option>
+                <option value="12">12 Months (1 Year)</option>
+                <option value="24">24 Months (2 Years)</option>
+                <option value="36">36 Months (3 Years - Machinery)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="gracePeriod">Harvest Grace Period</label>
+            <select class="select" id="gracePeriod">
+              <option value="0">None (Start paying immediately)</option>
+              <option value="3" selected>3 Months (Pay after harvest begins)</option>
+              <option value="5">5 Months (Pay at harvest)</option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <aside class="card card--pad" style="background:var(--surface);border-top:4px solid var(--green-700)">
+        <h2 style="font-size:var(--fs-md)" class="mb-4">Repayment Estimate</h2>
+        <div class="grid gap-3">
+          <div class="flex justify-between items-center py-2" style="border-bottom:1px solid var(--border-light)">
+            <span>Monthly Installment</span>
+            <strong id="monthlyPay" style="font-size:var(--fs-lg);color:var(--green-800)">KES 17,800</strong>
+          </div>
+          <div class="flex justify-between items-center py-2" style="border-bottom:1px solid var(--border-light)">
+            <span>Principal Amount</span>
+            <strong id="principalVal">KES 100,000</strong>
+          </div>
+          <div class="flex justify-between items-center py-2" style="border-bottom:1px solid var(--border-light)">
+            <span>Total Interest</span>
+            <strong id="interestVal" style="color:var(--warn-700)">KES 6,800</strong>
+          </div>
+          <div class="flex justify-between items-center py-2" style="border-bottom:2px solid var(--border)">
+            <span>Total Repayment</span>
+            <strong id="totalRepay" style="font-size:var(--fs-md)">KES 106,800</strong>
+          </div>
+        </div>
+
+        <div class="mt-5">
+          <a class="btn btn--primary btn--block" href="calculator.html">Compare with Crop Profit Margin →</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="../js/app.js"></script>
+<script type="module">
+  import { qs, formatKES } from '../js/ui.js';
+
+  function calculate() {
+    const amount = Number(qs('#loanAmount').value) || 100000;
+    const annualRate = (Number(qs('#interestRate').value) || 13.5) / 100;
+    const months = Number(qs('#loanTerm').value) || 6;
+    const monthlyRate = annualRate / 12;
+
+    const monthly = (amount * monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+    const total = monthly * months;
+    const interest = total - amount;
+
+    qs('#monthlyPay').textContent = formatKES(Math.round(monthly));
+    qs('#principalVal').textContent = formatKES(amount);
+    qs('#interestVal').textContent = formatKES(Math.round(interest));
+    qs('#totalRepay').textContent = formatKES(Math.round(total));
+  }
+
+  qs('#loanAmount')?.addEventListener('input', calculate);
+  qs('#interestRate')?.addEventListener('input', calculate);
+  qs('#loanTerm')?.addEventListener('change', calculate);
+  qs('#gracePeriod')?.addEventListener('change', calculate);
+  calculate();
+</script>
+</body>
+</html>

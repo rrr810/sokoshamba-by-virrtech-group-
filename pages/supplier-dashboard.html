@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supplier Dashboard — SokoShamba</title>
+<meta name="description" content="Your input supply workspace: seed, fertilizer and feed stock levels.">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/reset.css">
+<link rel="stylesheet" href="../css/main.css"><link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/forms.css"><link rel="stylesheet" href="../css/dashboard.css">
+<link rel="stylesheet" href="../css/pages.css"><link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div id="site-header"></div>
+<main id="main"><div class="container"><div class="dash">
+  <div id="dashSide"></div>
+  <div class="dash-main" id="dashRoot" aria-live="polite"></div>
+</div></div></main>
+<div id="site-footer"></div>
+<script type="module" src="../js/app.js"></script>
+<script type="module">
+  import { mountDashboard } from '../js/dashboard.js';
+  mountDashboard('supplier');
+</script>
+</body>
+</html>

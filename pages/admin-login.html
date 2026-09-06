@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administrator Sign In — SokoShamba by VirrTech</title>
+<meta name="description" content="Secure administrator portal for SokoShamba by VirrTech.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/variables.css">
+<link rel="stylesheet" href="../css/reset.css">
+<link rel="stylesheet" href="../css/main.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/forms.css">
+<link rel="stylesheet" href="../css/pages.css">
+<link rel="stylesheet" href="../css/responsive.css">
+<style>
+  .admin-auth-wrap {
+    min-height: calc(100vh - 140px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sp-6) var(--sp-4);
+    background: radial-gradient(circle at 50% 20%, rgba(31, 157, 85, 0.1), transparent 60%), #f8fafc;
+  }
+  .admin-card {
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    border: 1.5px solid var(--green-600);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 20px 40px -15px rgba(15, 81, 50, 0.18);
+    padding: 36px 32px;
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div id="site-header"></div>
+<main id="main">
+  <div class="admin-auth-wrap">
+    <div class="admin-card">
+      <div style="text-align:center;margin-bottom:24px">
+        <div style="width:54px;height:54px;border-radius:14px;background:#0f5132;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;box-shadow:0 6px 16px rgba(15,81,50,0.3)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <h1 style="font-size:var(--fs-xl);color:var(--green-950);margin:0">Admin Portal</h1>
+        <p class="small muted mt-1">SokoShamba by VirrTech Operations Console</p>
+      </div>
+
+      <form id="adminLoginForm" novalidate>
+        <div id="adminAlert" role="alert" aria-live="assertive"></div>
+
+        <div class="field mb-4">
+          <label for="adminEmail">Admin Email <span class="req">*</span></label>
+          <input class="input" id="adminEmail" name="email" type="email" autocomplete="username" placeholder="virrtech@gmail.com" required style="font-size:15px">
+        </div>
+
+        <div class="field mb-4">
+          <label for="adminPassword">Admin Password <span class="req">*</span></label>
+          <div class="input-group">
+            <input class="input" id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required style="font-size:15px">
+            <button type="button" class="input-affix" data-toggle-password="adminPassword" aria-label="Show password">👁</button>
+          </div>
+        </div>
+
+        <button class="btn btn--primary btn--block btn--lg" type="submit" id="adminLoginBtn" style="background:#0f5132;font-weight:700">
+          Sign In to Admin Console →
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 text-center" style="border-top:1px solid var(--border)">
+        <p class="small muted" style="margin:0">
+          Standard user? <a href="login.html" style="color:var(--green-700);font-weight:600">Farmer / Buyer Login</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="../js/app.js"></script>
+<script type="module">
+  import { auth } from '../js/auth.js';
+  import { store } from '../js/state.js';
+  import { isAdmin } from '../js/config.js';
+  import { qs, setButtonLoading, toast, escapeHtml, getParam, page } from '../js/ui.js';
+
+  const form = qs('#adminLoginForm');
+  const alertEl = qs('#adminAlert');
+
+  // Password toggle
+  document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.togglePassword);
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? '🙈' : '👁';
+    });
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (alertEl) alertEl.innerHTML = '';
+
+    const email = qs('#adminEmail').value.trim();
+    const password = qs('#adminPassword').value;
+    const btn = qs('#adminLoginBtn');
+
+    if (!email || !password) {
+      if (alertEl) alertEl.innerHTML = `<div class="alert alert--warn">Please enter your admin email and password.</div>`;
+      return;
+    }
+
+    setButtonLoading(btn, true, 'Verifying Admin Access…');
+
+    try {
+      const { data, error } = await auth.login({ email, password });
+      setButtonLoading(btn, false);
+
+      if (error) {
+        if (alertEl) alertEl.innerHTML = `<div class="alert alert--error">${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      if (!isAdmin(data)) {
+        // Not an authorized admin
+        if (alertEl) {
+          alertEl.innerHTML = `<div class="alert alert--error">Access Denied: Account <strong>${escapeHtml(email)}</strong> does not have administrator privileges.</div>`;
+        }
+        return;
+      }
+
+      toast('Welcome to SokoShamba Admin Console 🛡️', 'success');
+      const next = getParam('next') || 'admin.html';
+      setTimeout(() => {
+        window.location.href = next;
+      }, 500);
+
+    } catch (err) {
+      setButtonLoading(btn, false);
+      if (alertEl) alertEl.innerHTML = `<div class="alert alert--error">${escapeHtml(err.message || 'Login failed')}</div>`;
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seller Profile — SokoShamba</title>
+<meta name="description" content="View seller listings, ratings and contact details.">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/reset.css">
+<link rel="stylesheet" href="../css/main.css"><link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/forms.css"><link rel="stylesheet" href="../css/pages.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div id="site-header"></div>
+<main id="main">
+  <section class="page-head">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="marketplace.html">Marketplace</a><span>/</span><span>Seller Profile</span></nav>
+      <div id="profileHeader"></div>
+    </div>
+  </section>
+
+  <div class="container" style="padding-block:var(--sp-6) var(--sp-8)">
+    <h2 style="font-size:var(--fs-lg)" class="mb-4">Active Listings by this Seller</h2>
+    <div class="product-grid" id="sellerProducts"></div>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="../js/app.js"></script>
+<script type="module">
+  import { store } from '../js/state.js';
+  import { qs, getParam, productCard, escapeHtml } from '../js/ui.js';
+
+  const sellerId = getParam('id');
+  const all = store.getProducts();
+  const products = sellerId ? all.filter((p) => p.sellerId === sellerId) : all.slice(0, 4);
+  const sample = products[0] || all[0];
+  const sellerName = sample ? sample.seller : 'Verified Agribusiness';
+  const county = sample ? sample.county : 'Kenya';
+
+  document.title = `${sellerName} — SokoShamba`;
+
+  qs('#profileHeader').innerHTML = `
+    <div class="flex items-center gap-4 wrap mt-3">
+      <div class="avatar" style="width:64px;height:64px;font-size:1.5rem">🧑‍🌾</div>
+      <div>
+        <h1 style="margin:0">${escapeHtml(sellerName)}</h1>
+        <p class="muted small mt-1">📍 ${escapeHtml(county)} · 🌟 Verified Seller · 99% fulfillment rate</p>
+      </div>
+    </div>
+  `;
+
+  const mount = qs('#sellerProducts');
+  if (mount) {
+    mount.innerHTML = (products.length ? products : all.slice(0, 4)).map(productCard).join('');
+  }
+</script>
+</body>
+</html>

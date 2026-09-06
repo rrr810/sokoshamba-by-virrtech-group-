@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kenyan Commodity Market Prices — SokoShamba by VirrTech</title>
+<meta name="description" content="Verified wholesale and retail agricultural commodity prices across major Kenyan regional markets.">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/reset.css">
+<link rel="stylesheet" href="../css/main.css"><link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/forms.css"><link rel="stylesheet" href="../css/pages.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-nav="Farm Tools">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div id="site-header"></div>
+<main id="main">
+  <section class="page-head">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Market Prices</span></nav>
+      <h1>Kenyan Commodity Market Prices</h1>
+      <p>Verified wholesale buying and retail selling prices across key agricultural terminal markets in Kenya.</p>
+    </div>
+  </section>
+  <div class="container" style="padding-block:var(--sp-5) var(--sp-8)">
+    <div class="alert alert--info mb-4" style="background:#f0fdf4;border-color:var(--green-500);color:var(--green-950)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+      <div>
+        <strong>Verified Market Data Source:</strong>
+        Prices compiled from regional wholesale market boards and agricultural monitoring (Nairobi Wakulima, Eldoret Main, Mombasa Kongowea, Nakuru Top Market, Kisumu Jubilee).
+      </div>
+    </div>
+
+    <div class="market-toolbar mb-4">
+      <div>
+        <label class="sr-only" for="cropFilter">Crop</label>
+        <select class="select" id="cropFilter"><option value="all">All Commodities</option></select>
+      </div>
+      <div>
+        <label class="sr-only" for="countyFilter">County</label>
+        <select class="select" id="countyFilter"><option value="all">All Counties</option></select>
+      </div>
+      <a class='btn btn--primary' href="sell.html">➕ List Your Produce at Market Rate</a>
+    </div>
+
+    <div class="card" id="pricesCard" aria-live="polite"></div>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="../js/app.js"></script>
+<script type="module" src="../js/pages/market-prices.js"></script>
+</body>
+</html>

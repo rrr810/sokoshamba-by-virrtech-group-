@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notifications — SokoShamba</title>
+<meta name="description" content="View your order updates, payment confirmations, and rider alerts.">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/reset.css">
+<link rel="stylesheet" href="../css/main.css"><link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/forms.css"><link rel="stylesheet" href="../css/pages.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div id="site-header"></div>
+<main id="main">
+  <section class="page-head">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Notifications</span></nav>
+      <div class="flex justify-between items-center wrap gap-3">
+        <div>
+          <h1>Notifications</h1>
+          <p>Order alerts, rider tracking updates, and account messages.</p>
+        </div>
+        <button class="btn btn--outline btn--sm" id="markAllReadBtn">Mark all as read</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="container" style="padding-block:var(--sp-5) var(--sp-8);max-width:800px">
+    <div class="grid gap-3" id="notifList"></div>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="../js/app.js"></script>
+<script type="module">
+  import { store } from '../js/state.js';
+  import { qs, escapeHtml, timeAgo, toast } from '../js/ui.js';
+
+  const NOTIF_ICONS = { order: '📦', payment: '💳', message: '💬', listing: '🏷️', system: '⚙️' };
+
+  function render() {
+    const list = store.getNotifications();
+    const mount = qs('#notifList');
+    if (!mount) return;
+
+    if (!list.length) {
+      mount.innerHTML = `
+        <div class="card card--pad text-center">
+          <div style="font-size:2.5rem" aria-hidden="true">🔔</div>
+          <h3 class="mt-2">No notifications yet</h3>
+          <p class="muted small mt-1">When you place orders or updates occur, they will appear here.</p>
+        </div>`;
+      return;
+    }
+
+    mount.innerHTML = list.map((n) => `
+      <article class="card card--pad notif-card ${n.read ? '' : 'unread'}" style="display:flex;gap:14px;align-items:flex-start;${n.read ? '' : 'border-left:4px solid var(--green-600);background:#f0fdf4'}">
+        <span style="font-size:1.8rem" aria-hidden="true">${NOTIF_ICONS[n.type] || '🔔'}</span>
+        <div style="flex:1">
+          <div class="flex justify-between items-center wrap gap-2">
+            <strong>${escapeHtml(n.title)}</strong>
+            <time class="small muted">${timeAgo(n.at)}</time>
+          </div>
+          <p class="small mt-1" style="color:var(--ink-800)">${escapeHtml(n.body)}</p>
+        </div>
+      </article>`).join('');
+  }
+
+  qs('#markAllReadBtn')?.addEventListener('click', () => {
+    store.markAllRead();
+    render();
+    toast('All notifications marked as read.', 'success');
+  });
+
+  render();
+</script>
+</body>
+</html>

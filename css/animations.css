@@ -1,0 +1,213 @@
+/* animations.css — Parallax, Full-Bleed Panoramic Hero, and Micro-interactions for SokoShamba by VirrTech */
+
+/* ======================================================= FULL-BLEED PANORAMIC HERO */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(3, 20, 11, 0.96) 0%, rgba(4, 26, 15, 0.90) 44%, rgba(5, 34, 19, 0.58) 72%, rgba(6, 40, 22, 0.32) 100%),
+              url('../images/hero-option-3-horticulture.jpg') center right / cover no-repeat;
+  color: #ffffff;
+  padding: 96px 0 112px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 80% 25%, rgba(52, 211, 153, 0.18) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+.hero__inner {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 52px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.hero h1 {
+  color: #ffffff;
+  font-size: clamp(2.3rem, 4.3vw, 3.6rem);
+  font-family: var(--font-display);
+  font-weight: 850;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  margin-top: 18px;
+  margin-bottom: 22px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+.hero .lead {
+  color: #f1f5f9;
+  font-size: 1.15rem;
+  font-weight: 450;
+  line-height: 1.7;
+  max-width: 580px;
+  margin-bottom: 34px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.hero .hero__cta {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.hero .btn--light {
+  background: #ffffff !important;
+  color: #06301c !important;
+  font-weight: 750 !important;
+  border: 1.5px solid #ffffff !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28) !important;
+}
+
+.hero .btn--light:hover {
+  background: #eafbf0 !important;
+  color: #041f11 !important;
+  border-color: #eafbf0 !important;
+  transform: translateY(-2px);
+}
+
+/* Glassmorphic Showcase Column */
+.hero-glass-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: relative;
+}
+
+.glass-card {
+  background: rgba(3, 24, 14, 0.58);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(52, 211, 153, 0.7);
+  background: rgba(3, 24, 14, 0.72);
+}
+
+.glass-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.glass-card__title {
+  font-size: 1.125rem;
+  font-weight: 750;
+  color: #ffffff;
+  margin: 0;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+.glass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(16, 185, 129, 0.25);
+  border: 1px solid rgba(52, 211, 153, 0.6);
+  color: #6ee7b7;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.glass-stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  text-align: center;
+}
+
+.glass-stat-num {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #4ade80;
+  display: block;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.3);
+}
+
+.glass-stat-lbl {
+  font-size: 11px;
+  color: #cbd5e1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+/* =================================================== SCROLL REVEALS */
+.reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.js-reveal .reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+  will-change: opacity, transform;
+}
+
+.js-reveal .reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* ================================================= MICRO-INTERACTIONS */
+.feature, .product-card, .stat, .card {
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s ease;
+}
+
+.feature:hover, .product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(15, 81, 50, 0.1);
+  border-color: var(--green-400);
+}
+
+.btn {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1.5px);
+}
+
+.btn:active {
+  transform: translateY(0.5px);
+}
+
+/* ==================================================== MOBILE TWEAKS */
+@media (max-width: 900px) {
+  .hero {
+    padding: 64px 0 72px;
+    background: linear-gradient(180deg, rgba(3, 20, 11, 0.98) 0%, rgba(4, 26, 15, 0.94) 100%),
+                url('../images/hero-option-3-horticulture.jpg') center center / cover no-repeat;
+  }
+  .hero__inner { grid-template-columns: 1fr; gap: 40px; }
+}

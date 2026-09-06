@@ -1,0 +1,17 @@
+node_modules/
+.cache/
+.arena/
+uploads/
+*.zip
+.DS_Store
+.git/
+.env
+.env.local
+check_admin.py
+check_admin_show.py
+check_syntax_tool.js
+esprima_test.js
+find_err.cjs
+find_syntax.py
+image-search/
+data/

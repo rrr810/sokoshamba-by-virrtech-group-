@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify your email — SokoShamba</title>
+<meta name="description" content="Verify your email address to complete your SokoShamba registration.">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/reset.css">
+<link rel="stylesheet" href="../css/main.css"><link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/forms.css"><link rel="stylesheet" href="../css/pages.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div id="site-header"></div>
+<main id="main">
+  <div class="auth-wrap">
+    <section class="auth-visual">
+      <h2>Almost there!</h2>
+      <p>Confirm your email to activate your full SokoShamba agribusiness account.</p>
+      <ul>
+        <li><span aria-hidden="true">✉️</span> We sent a verification link to your email</li>
+        <li><span aria-hidden="true">⏱️</span> Click the link within 24 hours</li>
+        <li><span aria-hidden="true">📂</span> Check your Spam folder if you don't see it</li>
+      </ul>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-card" style="text-align:center">
+        <div style="font-size:3rem;margin-bottom:12px" aria-hidden="true">📬</div>
+        <h1>Verify your email</h1>
+        <p class="muted mb-4">We sent a verification link to <strong id="verifyEmail">your email</strong>.</p>
+        <p class="small text-muted mb-6">Click the link in that email to confirm your account and start trading or managing your farm.</p>
+
+        <div class="grid gap-3">
+          <button class="btn btn--outline btn--block" id="resendBtn">Resend verification email</button>
+          <a class="btn btn--primary btn--block" href="login.html">Proceed to login</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="../js/app.js"></script>
+<script type="module" src="../js/pages/auth-ui.js"></script>
+</body>
+</html>
