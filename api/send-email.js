@@ -77,24 +77,38 @@ module.exports = async function(req, res) {
   try {
     const { to, subject, html, type, orderRef, accessToken } = req.body;
 
-    const user = await verifyUser(accessToken);
-    if (!user) {
-      return res.status(401).json({ ok: false, error: 'Authentication required.' });
-    }
-
-    if (!checkRateLimit(user.id)) {
-      return res.status(429).json({ ok: false, error: 'Too many requests.' });
-    }
-
     if (!to || !subject || !html) {
       return res.status(400).json({ ok: false, error: 'Missing required email fields.' });
     }
 
-    const allowed = [user.email?.toLowerCase(), ADMIN_EMAIL.toLowerCase()];
     const recipients = Array.isArray(to) ? to : [to];
-    const unauthorized = recipients.filter(r => !allowed.includes(r.toLowerCase()));
-    if (unauthorized.length > 0) {
-      return res.status(403).json({ ok: false, error: 'Unauthorized recipient.' });
+    const isBulkOrder = type === 'bulk_order';
+
+    if (isBulkOrder) {
+      // Bulk orders: no auth required, but can only go to admin
+      const allToAdmin = recipients.every(r => r.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+      if (!allToAdmin) {
+        return res.status(403).json({ ok: false, error: 'Bulk orders must go to admin.' });
+      }
+      // Rate limit by IP
+      const ip = req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || 'unknown';
+      if (!checkRateLimit('bulk-' + ip, 5)) {
+        return res.status(429).json({ ok: false, error: 'Too many requests.' });
+      }
+    } else {
+      // All other emails require authentication
+      const user = await verifyUser(accessToken);
+      if (!user) {
+        return res.status(401).json({ ok: false, error: 'Authentication required.' });
+      }
+      if (!checkRateLimit(user.id)) {
+        return res.status(429).json({ ok: false, error: 'Too many requests.' });
+      }
+      const allowed = [user.email?.toLowerCase(), ADMIN_EMAIL.toLowerCase()];
+      const unauthorized = recipients.filter(r => !allowed.includes(r.toLowerCase()));
+      if (unauthorized.length > 0) {
+        return res.status(403).json({ ok: false, error: 'Unauthorized recipient.' });
+      }
     }
 
     if (RESEND_KEY) {
