@@ -129,22 +129,68 @@
 <script type="module" src="../js/app.js"></script>
 <script type="module">
   import { toast } from '../js/ui.js';
+  import { getAccessToken } from '../js/guards.js';
+
   const form = document.getElementById('bulkForm');
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const business = document.getElementById('businessName').value.trim();
     const name = document.getElementById('contactName').value.trim();
     const phone = document.getElementById('contactPhone').value.trim();
+    const email = document.getElementById('contactEmail').value.trim();
     const produce = document.getElementById('produceNeeded').value.trim();
+    const county = document.getElementById('deliveryCounty').value;
+    const frequency = document.getElementById('frequency').value;
+    const notes = document.getElementById('notes').value.trim();
+
     if (!business || !name || !phone || !produce) { toast('Please fill in all required fields.', 'warn'); return; }
 
-    // Open WhatsApp with the quote details
-    const msg = `📦 SOKOSHAMBA BULK ORDER REQUEST\n\nBusiness: ${business}\nContact: ${name}\nPhone: ${phone}\n\nProduce Needed:\n${produce}\n\nSent from SokoShamba Bulk Orders`;
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    const html = `<div style="font-family:system-ui;max-width:600px;margin:0 auto">
+      <div style="background:#0f5132;color:#fff;padding:24px;border-radius:12px 12px 0 0">
+        <h1 style="margin:0;font-size:20px">SokoShamba Bulk Order Request</h1>
+      </div>
+      <div style="padding:24px;background:#fff;border:1px solid #e2e8f0;border-radius:0 0 12px 12px">
+        <table style="width:100%;border-collapse:collapse;font-size:14px">
+          <tr><td style="padding:8px 0;color:#6b7280;width:140px"><strong>Business:</strong></td><td style="padding:8px 0">${business}</td></tr>
+          <tr><td style="padding:8px 0;color:#6b7280"><strong>Contact:</strong></td><td style="padding:8px 0">${name}</td></tr>
+          <tr><td style="padding:8px 0;color:#6b7280"><strong>Phone:</strong></td><td style="padding:8px 0"><a href="tel:${phone}">${phone}</a></td></tr>
+          <tr><td style="padding:8px 0;color:#6b7280"><strong>Email:</strong></td><td style="padding:8px 0">${email || 'Not provided'}</td></tr>
+          <tr><td style="padding:8px 0;color:#6b7280"><strong>Delivery County:</strong></td><td style="padding:8px 0">${county || 'Not specified'}</td></tr>
+          <tr><td style="padding:8px 0;color:#6b7280"><strong>Frequency:</strong></td><td style="padding:8px 0">${frequency}</td></tr>
+        </table>
+        <div style="margin-top:16px;padding:16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px">
+          <strong style="color:#0f5132">Produce Needed:</strong>
+          <p style="margin:8px 0 0;white-space:pre-wrap">${produce}</p>
+        </div>
+        ${notes ? `<div style="margin-top:12px;padding:12px;background:#f8fafc;border-radius:8px"><strong>Notes:</strong><p style="margin:4px 0 0">${notes}</p></div>` : ''}
+      </div>
+    </div>`;
+
+    try {
+      const accessToken = await getAccessToken();
+      await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to: 'virrtech@gmail.com',
+          subject: `[BULK ORDER] ${business} — ${produce.substring(0, 50)}...`,
+          html,
+          accessToken
+        })
+      });
+    } catch (err) { console.warn('[bulk-email]', err); }
+
+    // Also open WhatsApp
+    const msg = `SOKOSHAMBA BULK ORDER\n\nBusiness: ${business}\nContact: ${name}\nPhone: ${phone}\nCounty: ${county || 'N/A'}\nFrequency: ${frequency}\n\nProduce:\n${produce}\n${notes ? '\nNotes: ' + notes : ''}`;
     window.open(`https://wa.me/254740793959?text=${encodeURIComponent(msg)}`, '_blank');
 
     form.hidden = true;
     document.getElementById('bulkSuccess').hidden = false;
-    toast('Quote request sent via WhatsApp!', 'success');
+    toast('Quote request sent to SokoShamba operations!', 'success');
   });
 </script>
 </body>

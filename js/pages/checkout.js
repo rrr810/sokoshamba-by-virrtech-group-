@@ -32,34 +32,50 @@ function estimateDistance(fromCounty, toCounty) {
   const f = fromCounty.toLowerCase().trim();
   const t = toCounty.toLowerCase().trim();
 
-  if (f === t) return 8; // Intra-county delivery (local farm depot to town)
+  if (f === t) return 8;
 
-  // Common inter-county agricultural trade corridors in Kenya:
   const corridors = {
-    'uasin gishu-nairobi': 315,
-    'nairobi-uasin gishu': 315,
-    'uasin gishu-nakuru': 155,
-    'nakuru-uasin gishu': 155,
-    'uasin gishu-kisumu': 110,
-    'kisumu-uasin gishu': 110,
-    'nyandarua-nairobi': 140,
-    'nairobi-nyandarua': 140,
-    'kiambu-nairobi': 25,
-    'nairobi-kiambu': 25,
-    'machakos-nairobi': 65,
-    'nairobi-machakos': 65,
-    'trans nzoia-uasin gishu': 70,
-    'uasin gishu-trans nzoia': 70,
-    'nakuru-nairobi': 160,
-    'nairobi-nakuru': 160,
-    'meru-nairobi': 225,
-    'nairobi-meru': 225,
-    'mombasa-nairobi': 485,
-    'nairobi-mombasa': 485
+    'uasin gishu-nairobi': 315, 'nairobi-uasin gishu': 315,
+    'uasin gishu-nakuru': 155, 'nakuru-uasin gishu': 155,
+    'uasin gishu-kisumu': 110, 'kisumu-uasin gishu': 110,
+    'nyandarua-nairobi': 140, 'nairobi-nyandarua': 140,
+    'kiambu-nairobi': 25, 'nairobi-kiambu': 25,
+    'machakos-nairobi': 65, 'nairobi-machakos': 65,
+    'trans nzoia-uasin gishu': 70, 'uasin gishu-trans nzoia': 70,
+    'nakuru-nairobi': 160, 'nairobi-nakuru': 160,
+    'meru-nairobi': 225, 'nairobi-meru': 225,
+    'mombasa-nairobi': 485, 'nairobi-mombasa': 485,
+    'uasin gishu-mombasa': 800, 'mombasa-uasin gishu': 800,
+    'nakuru-mombasa': 650, 'mombasa-nakuru': 650,
+    'kisumu-mombasa': 900, 'mombasa-kisumu': 900,
   };
 
   const key = `${f}-${t}`;
   return corridors[key] || 45;
+}
+
+/**
+ * Smart delivery validation — prevents impractical long-distance delivery for small orders.
+ * Returns { valid, warning, message }.
+ */
+function validateDelivery(distanceKm, weightKg, orderValue) {
+  // Too far for boda
+  if (distanceKm > 50 && weightKg <= 30) {
+    return { valid: false, warning: true, message: `${distanceKm}km is too far for a boda delivery (${weightKg}kg). This order needs a car or pickup truck. SokoShamba will source appropriate transport.` };
+  }
+  // Very long distance with tiny order — uneconomical
+  if (distanceKm > 300 && orderValue < 2000) {
+    return { valid: false, warning: true, message: `Delivery from ${distanceKm}km away for a KES ${orderValue.toLocaleString()} order may not be economical. Consider sourcing locally or adding more items to your cart.` };
+  }
+  // Extreme distance
+  if (distanceKm > 600) {
+    return { valid: false, warning: true, message: `${distanceKm}km delivery is outside SokoShamba's standard range. Please contact us for a custom quote.` };
+  }
+  // Long distance warning (still allowed)
+  if (distanceKm > 200) {
+    return { valid: true, warning: true, message: `Long-distance delivery (${distanceKm}km). SokoShamba will source dedicated transport. Delivery may take 1-2 days.` };
+  }
+  return { valid: true, warning: false, message: '' };
 }
 
 function renderStepper() {
@@ -203,6 +219,7 @@ function deliveryStep() {
     
     const feeBox = qs('#feeEstimate');
     if (feeBox) {
+      const validation = validateDelivery(deliveryOpts.distanceKm, deliveryOpts.weightKg, items.reduce((s, i) => s + i.price * i.qty, 0));
       feeBox.innerHTML = `
         <span aria-hidden="true" style="font-size:1.8rem">${dc.icon}</span>
         <div style="flex:1">
@@ -216,8 +233,9 @@ function deliveryStep() {
             Formula: <strong>${escapeHtml(dc.formula)}</strong>
           </p>
           <span class="small" style="color:var(--green-800);font-weight:600">
-            🛡️ Total Cargo: ~${deliveryOpts.weightKg} kg · Sourced vehicle matched for safe transport.
+            Total Cargo: ~${deliveryOpts.weightKg} kg · Sourced vehicle matched for safe transport.
           </span>
+          ${validation.warning ? `<div class="alert alert--warn mt-2" style="font-size:12px;padding:8px 12px">${validation.message}</div>` : ''}
         </div>`;
     }
     renderSummary();
@@ -243,6 +261,14 @@ function deliveryStep() {
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       toast('Please enter a valid email address.', 'warn');
+      return;
+    }
+
+    // Smart delivery validation
+    const subtotalCheck = items.reduce((s, i) => s + (Number(i.price) * Number(i.qty)), 0);
+    const validation = validateDelivery(deliveryOpts.distanceKm, deliveryOpts.weightKg, subtotalCheck);
+    if (!validation.valid) {
+      toast(validation.message, 'warn');
       return;
     }
 

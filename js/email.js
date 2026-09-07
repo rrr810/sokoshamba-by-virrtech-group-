@@ -412,10 +412,28 @@ export function generateAdminOpsAlertEmail(order) {
       </div>
     </div>
 
+    <!-- NEARBY RIDERS -->
+    <div class="section-title">🏍️ Suggested Riders Near ${escapeHtml(originCounty)}</div>
+    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px 16px;font-size:13px;margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span><strong>Kevin Kipchirchir</strong> (Boda-boda)</span>
+        <a href="tel:+254740793959" style="color:#0f5132;font-weight:700">+254 740 793 959</a>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span><strong>Kiprono Lagat Transport</strong> (Pickup Truck)</span>
+        <a href="tel:+254712345006" style="color:#0f5132;font-weight:700">+254 712 345 006</a>
+      </div>
+      <div style="display:flex;justify-content:space-between">
+        <span><strong>Eldoret Heavy Agri Haulers</strong> (Lorry)</span>
+        <a href="tel:+254740793959" style="color:#0f5132;font-weight:700">+254 740 793 959</a>
+      </div>
+      <p style="margin:8px 0 0;font-size:11px;color:#92400e">Call the appropriate rider based on cargo weight and distance. Suggested vehicle: <strong>${vehicleClass}</strong></p>
+    </div>
+
     <!-- 1-CLICK DISPATCH ACTION BUTTONS -->
     <div class="action-bar">
       <div style="font-weight: 800; color: #0f5132; margin-bottom: 12px; font-size: 14px;">
-        ⚡ Operations Next Step: SokoShamba Admin Console
+        Operations Next Step: SokoShamba Admin Console
       </div>
       <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
         <a class="btn-dispatch" href="https://sokoshamba.co.ke/pages/admin.html">
