@@ -1173,7 +1173,6 @@ Helpline: virrtech@gmail.com · +254 740 793 959`;
       ${prods.length ? table(['Product', 'Seller', 'Category', 'Selling Price', 'Farmer Payout (95%)', 'Stock', 'County'], prodRows) : `<p class="muted" style="padding:24px;text-align:center">No products published yet.</p>`}`;
     return;
   }
-  }
 
   /* ------------------------------------------- TAB: ORDERS */
   if (tab === 'orders') {
@@ -1201,7 +1200,6 @@ Helpline: virrtech@gmail.com · +254 740 793 959`;
     panel.innerHTML = `<div class="card__head"><h2>All Orders in Database</h2><span class="small muted">${ords.length} orders</span></div>
       ${ords.length ? table(['Reference', 'Date', 'Subtotal', 'Service Fee', 'Delivery', 'Total', 'Farmer Payout', 'Payout Status', 'Action'], orderRows) : `<p class="muted" style="padding:24px;text-align:center">No orders recorded yet.</p>`}`;
     return;
-  }
   }
 
   /* ------------------------------------------- TAB: CATEGORIES */
