@@ -1120,10 +1120,21 @@ Helpline: virrtech@gmail.com · +254 740 793 959`;
   /* ------------------------------------------- TAB: USERS */
   if (tab === 'users') {
     let usersList = store.getUsers() || [];
+
+    // Fetch real users from Supabase
+    try {
+      const sb = await getSupabase();
+      if (sb) {
+        const { data } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
+        if (data && data.length > 0) usersList = data;
+      }
+    } catch (_) {}
+
     const userRows = usersList.map((u) => `<tr>
-      <td><strong>${escapeHtml(u.fullName || u.full_name || u.email?.split('@')[0] || 'User')}</strong></td>
+      <td><strong>${escapeHtml(u.full_name || u.fullName || u.email?.split('@')[0] || 'User')}</strong></td>
       <td>${escapeHtml(u.email || '')}</td>
-      <td><span class="badge badge--light" style="text-transform:capitalize">${escapeHtml(u.accountType || u.account_type || 'buyer')}</span></td>
+      <td><span class="badge badge--light" style="text-transform:capitalize">${escapeHtml(u.account_type || u.accountType || 'buyer')}</span></td>
+      <td>${escapeHtml(u.phone || '')}</td>
       <td>📍 ${escapeHtml(u.county || 'Kenya')}</td>
       <td>${u.verified ? '<span class="badge badge--green">Verified</span>' : '<span class="badge badge--warn">Active</span>'}</td>
       <td>${formatDate(u.created_at || new Date())}</td>
@@ -1134,7 +1145,7 @@ Helpline: virrtech@gmail.com · +254 740 793 959`;
         <h2>Registered Users in Database</h2>
         <span class="badge badge--green">${usersList.length} Live Accounts</span>
       </div>
-      ${usersList.length ? table(['Name', 'Email', 'Account Type', 'County', 'Verified', 'Joined'], userRows) : `
+      ${usersList.length ? table(['Name', 'Email', 'Account Type', 'Phone', 'County', 'Verified', 'Joined'], userRows) : `
         <div style="padding:28px;text-align:center">
           <p class="muted">No user profile records found.</p>
         </div>`}`;
@@ -1144,23 +1155,36 @@ Helpline: virrtech@gmail.com · +254 740 793 959`;
   /* ------------------------------------------- TAB: PRODUCTS */
   if (tab === 'products') {
     let prods = store.getProducts() || [];
+    try {
+      const sb = await getSupabase();
+      if (sb) {
+        const { data } = await sb.from('products').select('*, seller:profiles!products_seller_id_fkey(full_name)').order('created_at', { ascending: false });
+        if (data && data.length > 0) prods = data.map(p => ({ id: p.id, name: p.name, seller: p.seller?.full_name || 'Farmer', category_id: p.category_id, price: Number(p.price), quantity: Number(p.quantity), unit: p.unit, county: p.county }));
+      }
+    } catch (_) {}
     const prodRows = prods.map((p) => `<tr>
-      <td><a href="product.html?id=${encodeURIComponent(p.id)}"><strong>${escapeHtml(p.name)}</strong></a></td>
+      <td><strong>${escapeHtml(p.name)}</strong></td>
       <td>${escapeHtml(p.seller || 'Farmer')}</td><td>${escapeHtml(p.category_id || p.category || '')}</td>
       <td>${formatKES(p.price)}</td>
       <td><strong style="color:var(--green-800)">${formatKES(Math.round(p.price * 0.95))}</strong></td>
       <td>${formatNumber(p.quantity)} ${escapeHtml(p.unit || '')}</td><td>${escapeHtml(p.county || '')}</td>
     </tr>`).join('');
-
-    panel.innerHTML = `
-      <div class="card__head"><h2>Live Products</h2><span class="small muted">${prods.length} listings</span></div>
+    panel.innerHTML = `<div class="card__head"><h2>Live Products</h2><span class="small muted">${prods.length} listings</span></div>
       ${prods.length ? table(['Product', 'Seller', 'Category', 'Selling Price', 'Farmer Payout (95%)', 'Stock', 'County'], prodRows) : `<p class="muted" style="padding:24px;text-align:center">No products published yet.</p>`}`;
     return;
+  }
   }
 
   /* ------------------------------------------- TAB: ORDERS */
   if (tab === 'orders') {
     let ords = store.getOrders() || [];
+    try {
+      const sb = await getSupabase();
+      if (sb) {
+        const { data } = await sb.from('orders').select('*').order('created_at', { ascending: false });
+        if (data && data.length > 0) ords = data;
+      }
+    } catch (_) {}
     const orderRows = ords.map((o) => {
       const fin = calculateOrderFinancials({ subtotal: o.subtotal || o.total });
       return `<tr>
@@ -1170,15 +1194,14 @@ Helpline: virrtech@gmail.com · +254 740 793 959`;
         <td>${formatKES(o.delivery_fee || o.deliveryFee || 0)}</td>
         <td><strong style="color:#0f5132">${formatKES(o.total || fin.total)}</strong></td>
         <td><strong style="color:var(--green-800)">${formatKES(o.farmer_net_payout || o.farmerNetPayout || fin.farmerNetPayout)}</strong></td>
-        <td><span class="badge ${o.payout_status === 'paid' ? 'badge--green' : 'badge--warn'}">${o.payout_status === 'paid' ? '✅ Paid' : '⏳ Pending Payout'}</span></td>
+        <td><span class="badge ${o.payout_status === 'paid' ? 'badge--green' : 'badge--warn'}">${o.payout_status === 'paid' ? '✅ Paid' : '⏳ Pending'}</span></td>
         <td><a class="btn btn--outline btn--sm" href="order-details.html?id=${encodeURIComponent(o.reference || o.id)}">Open</a></td>
       </tr>`;
     }).join('');
-
-    panel.innerHTML = `
-      <div class="card__head"><h2>All Orders in Database</h2><span class="small muted">${ords.length} orders</span></div>
-      ${ords.length ? table(['Reference', 'Date', 'Subtotal', 'Service Fee', 'Delivery Fare', 'Total Paid', 'Farmer Payout', 'Payout Status', 'Action'], orderRows) : `<p class="muted" style="padding:24px;text-align:center">No orders recorded yet.</p>`}`;
+    panel.innerHTML = `<div class="card__head"><h2>All Orders in Database</h2><span class="small muted">${ords.length} orders</span></div>
+      ${ords.length ? table(['Reference', 'Date', 'Subtotal', 'Service Fee', 'Delivery', 'Total', 'Farmer Payout', 'Payout Status', 'Action'], orderRows) : `<p class="muted" style="padding:24px;text-align:center">No orders recorded yet.</p>`}`;
     return;
+  }
   }
 
   /* ------------------------------------------- TAB: CATEGORIES */
