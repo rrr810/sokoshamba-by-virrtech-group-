@@ -128,7 +128,7 @@ function getPriceFor(commodity, county) {
     buyingPrice,
     sellingPrice,
     unit: meta.unit,
-    date: '2026-08-15',
+    date: new Date().toISOString().slice(0, 10),
     source: meta.source,
     trend: ((buyingPrice % 7) - 3) * 0.4
   };
