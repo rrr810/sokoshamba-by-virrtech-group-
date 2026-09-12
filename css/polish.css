@@ -603,7 +603,26 @@
   background: #fff;
 }
 
-/* --- Scrollbar --- */
+/* --- JotForm Chatbot — position left (WhatsApp is on right) --- */
+.jf-chatbot-container,
+.jf-chatbot-wrapper,
+iframe[src*="jotfor.ms"],
+div[id*="jf-agent"],
+div[class*="jf-agent"],
+#agent-embed-container,
+.agent-embed-button {
+  left: 20px !important;
+  right: auto !important;
+  bottom: 20px !important;
+}
+
+/* Move WhatsApp button to right (keep it there) */
+#waFloat {
+  right: 20px !important;
+  left: auto !important;
+}
+
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
