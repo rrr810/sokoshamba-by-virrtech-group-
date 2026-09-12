@@ -20,7 +20,11 @@ function boot() {
   installImageFallback();
   renderWhatsAppButton();
 
-  // Shamba AI assistant â€” mounts the floating chat bubble (bottom-left).
+  // ShambaBot AI assistant — JotForm chatbot
+  const jf = document.createElement("script");
+  jf.src = "https://cdn.jotfor.ms/agent/embedjs/01a09500c5f8700086bd968e5aee679b40ba/embed.js";
+  jf.async = true;
+  document.body.appendChild(jf);
 
   document.addEventListener('click', onGlobalClick);
   markActiveDashLinks();
