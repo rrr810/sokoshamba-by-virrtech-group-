@@ -244,8 +244,8 @@ export function mountLiveTracking(el, opts = {}) {
       origin: origin ? { ...origin, label: feed.pickup_county || origin.label } : null,
       dest: dest ? { ...dest, label: feed.dropoff_county || dest.label } : null,
       current, phase, sameTown, pct,
-      fromLabel: feed.pickup_county || 'Farm depot',
-      toLabel: feed.dropoff_county || 'Your address'
+      fromLabel: sameTown ? 'Farm depot' : (feed.pickup_county || 'Farm depot'),
+      toLabel: sameTown ? 'Your address' : (feed.dropoff_county || 'Your address')
     });
 
     $('ltLeft').textContent = phase === 'delivered' ? 'Arrived'
@@ -253,8 +253,8 @@ export function mountLiveTracking(el, opts = {}) {
     $('ltEta').textContent = phase === 'delivered' ? 'Delivered'
       : (current ? formatEta(eta) : formatEta(estimateEta(totalKm, speed)));
     $('ltVehicle').textContent = feed.vehicle_type || feed.rider_vehicle || '—';
-    $('ltFrom').textContent = feed.pickup_county || 'Pickup';
-    $('ltTo').textContent = feed.dropoff_county || 'Delivery';
+    $('ltFrom').textContent = sameTown ? 'Farm depot' : (feed.pickup_county || 'Pickup');
+    $('ltTo').textContent = sameTown ? 'Your address' : (feed.dropoff_county || 'Delivery');
     $('ltPct').textContent = pct + '%';
     $('ltBar').style.width = pct + '%';
 

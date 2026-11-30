@@ -161,7 +161,12 @@ async function startLiveTracking(order) {
     orderId: order.id,
     reference: ref,
     apiBase: '/api/order-track',
-    onData: () => { card.hidden = false; }
+    onData: () => {
+      card.hidden = false;
+      // The live card replaces the older static status block.
+      const legacy = document.getElementById('deliveryTrackingCard');
+      if (legacy) legacy.hidden = true;
+    }
   });
 
   // Upgrade to authenticated realtime as soon as the session is available.
@@ -224,8 +229,8 @@ async function startLiveTracking(order) {
       <div class="cart-layout">
         <div class="grid gap-4">
 
-          <!-- STREAMLINED ORDER STATUS & DELIVERY TRACKING CARD -->
-          <section class="card card--pad" style="border:2px solid var(--green-600);background:#fff;box-shadow:0 4px 12px rgba(15,81,50,0.06)">
+          <!-- STREAMLINED ORDER STATUS CARD (hidden once live tracking is on screen) -->
+          <section class="card card--pad" id="deliveryTrackingCard" style="border:2px solid var(--green-600);background:#fff;box-shadow:0 4px 12px rgba(15,81,50,0.06)">
             <div class="flex justify-between items-center mb-3 pb-2" style="border-bottom:1px solid #e2e8f0">
               <h2 style="font-size:var(--fs-md);margin:0;color:#0f5132"> Delivery &amp; Fulfillment Tracking</h2>
               <span class="badge ${isDelivered ? 'badge--green' : isOutForDelivery ? 'badge--info' : 'badge--green'}" style="font-size:12px;font-weight:700;padding:6px 12px">
