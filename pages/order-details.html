@@ -34,6 +34,9 @@
       <p class="mt-3">Loading live order status…</p>
     </div>
   </div>
+
+  <!-- LIVE DELIVERY TRACKING HOST (rendered by js/live-tracking.js) -->
+  <div class="container" id="trackingHost"><section id="liveTrackingCard" class="mb-5" hidden></section></div>
 </main>
 <div id="site-footer"></div>
 
@@ -204,8 +207,6 @@ async function startLiveTracking(order) {
       </div>
 
       <!-- LIVE DELIVERY TRACKING (Glovo-style, realtime) -->
-      <section id="liveTrackingCard" class="mb-5" hidden></section>
-
       <!-- CUSTOMER PRIVACY & ORIGIN BANNER -->
       <section class="card card--pad mb-5" style="border:1.5px solid var(--green-600);background:#f0fdf4">
         <div class="flex justify-between items-center wrap gap-2">
