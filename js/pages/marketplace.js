@@ -200,7 +200,7 @@ function buildFilters() {
   qs('#categoryFilters').innerHTML = CATEGORIES.map((c) => `
     <label class="filter-option">
       <input type="checkbox" value="${c.id}" ${state.categories.includes(c.id) ? 'checked' : ''}>
-      <span aria-hidden="true">${c.icon}</span> ${c.name}
+      <span>${c.name}</span>
     </label>`).join('');
   qs('#countyFilter').insertAdjacentHTML('beforeend',
     COUNTIES.map((c) => `<option>${c}</option>`).join(''));

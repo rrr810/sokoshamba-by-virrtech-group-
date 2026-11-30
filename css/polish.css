@@ -653,3 +653,7 @@ div[class*="jf-agent"],
 ::-webkit-scrollbar-thumb:hover {
   background: #9ca3af;
 }
+
+/* --- Category filters: clean text labels, no icon glyphs --- */
+.filter-option span[aria-hidden="true"]:empty { display: none; }
+.filter-option { align-items: center; }

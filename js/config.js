@@ -113,17 +113,17 @@ export const COUNTIES = [
 /* ========================================================== CATEGORIES */
 
 export const CATEGORIES = [
-  { id: 'cereals', name: 'Cereals', icon: '🌾' },
-  { id: 'vegetables', name: 'Vegetables', icon: '🥬' },
-  { id: 'fruits', name: 'Fruits', icon: '🍌' },
-  { id: 'livestock', name: 'Livestock', icon: '🐄' },
-  { id: 'poultry', name: 'Poultry', icon: '🐓' },
-  { id: 'dairy', name: 'Dairy', icon: '🥛' },
-  { id: 'seeds', name: 'Seeds', icon: '🌱' },
-  { id: 'fertilizer', name: 'Fertilizer', icon: '🧪' },
-  { id: 'animal-feed', name: 'Animal Feed', icon: '🌽' },
-  { id: 'farm-equipment', name: 'Farm Equipment', icon: '🚜' },
-  { id: 'other', name: 'Other', icon: '📦' }
+  { id: 'cereals', name: 'Cereals', icon: '' },
+  { id: 'vegetables', name: 'Vegetables', icon: '' },
+  { id: 'fruits', name: 'Fruits', icon: '' },
+  { id: 'livestock', name: 'Livestock', icon: '' },
+  { id: 'poultry', name: 'Poultry', icon: '' },
+  { id: 'dairy', name: 'Dairy', icon: '' },
+  { id: 'seeds', name: 'Seeds', icon: '' },
+  { id: 'fertilizer', name: 'Fertilizer', icon: '' },
+  { id: 'animal-feed', name: 'Animal Feed', icon: '' },
+  { id: 'farm-equipment', name: 'Farm Equipment', icon: '' },
+  { id: 'other', name: 'Other', icon: '' }
 ];
 
 /* =============================================================== UNITS */
