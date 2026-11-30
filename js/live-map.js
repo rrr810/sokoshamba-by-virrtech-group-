@@ -81,7 +81,9 @@ export function renderRouteMap(el, opts = {}) {
       ` : ''}
     </svg>
     <div style="position:absolute;top:10px;left:10px;background:rgba(255,255,255,.94);border:1px solid #dbe6df;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:600;color:#14532d">
-      ${current ? `Live · ${progress}% of route` : 'Route not started'} · ${Math.round(remainingKm)} km left · ETA ${eta}
+      ${current
+        ? (totalKm < 1 ? 'Live · same-town delivery' : `Live · ${progress}% of route`)
+        : 'Route not started'} · ${totalKm < 1 ? 'local trip' : Math.round(remainingKm) + ' km left'} · ETA ${eta}
     </div>
     <div style="position:absolute;bottom:10px;right:12px;background:rgba(255,255,255,.9);border-radius:8px;padding:4px 9px;font-size:10px;color:#64748b">
       Approximate route · SokoShamba by VirrTech

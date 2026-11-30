@@ -166,8 +166,12 @@ async function startLiveTracking(order) {
   const paint = (live, transport) => {
     const t = transport || data.transport;
     const current = live ? { lat: live.lat, lng: live.lng } : null;
-    const totalKm = origin && dest ? haversineKm(origin, dest) : (t.distanceKm || 0);
-    const remaining = current && dest ? haversineKm(current, dest) : totalKm;
+    // Same-town trips give ~0 km between centroids, so honour the stored job distance too
+    const geoKm = origin && dest ? haversineKm(origin, dest) : 0;
+    const totalKm = Math.max(geoKm, Number(t.distanceKm) || 0);
+    const remainingRaw = current && dest ? haversineKm(current, dest) : totalKm;
+    const remaining = remainingRaw > 0.5 ? remainingRaw : totalKm;
+    const sameTown = geoKm < 1 && totalKm < 40;
 
     const etaMinutes = current
       ? (live?.etaMinutes || estimateEta(remaining, live?.speedKmh || 35))
@@ -183,7 +187,11 @@ async function startLiveTracking(order) {
     });
 
     if (vehicleEl) vehicleEl.textContent = t.vehicle || '—';
-    if (remainEl) remainEl.textContent = totalKm ? `${Math.round(remaining)} km` : '—';
+    if (remainEl) {
+      remainEl.textContent = sameTown
+        ? 'Same town'
+        : (totalKm ? `${Math.round(remaining)} km` : '—');
+    }
     if (etaEl) etaEl.textContent = current
       ? formatEta(etaMinutes)
       : (t.status === 'delivered' ? 'Delivered' : 'On schedule');

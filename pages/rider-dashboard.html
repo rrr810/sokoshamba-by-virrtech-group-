@@ -223,6 +223,7 @@
       dest: coordsFor(job.dropoff_location, job.dropoff_county)
     };
     tracking.route = (route.origin && route.dest) ? route : null;
+    tracking.routeTotalKm = tracking.route ? haversineKm(route.origin, route.dest) : null;
 
     try {
       // Immediate fix so tracking works even if the rider never moves the app to foreground
@@ -258,7 +259,9 @@
     if (!tracking.jobId) {
       return '<span class="badge" style="background:#f1f5f9;color:#475569">GPS idle — start a trip to share live location</span>';
     }
-    const p = tracking.progress == null ? 'starting' : tracking.progress + '%';
+    const local = tracking.routeTotalKm != null && tracking.routeTotalKm < 1;
+    const p = tracking.progress == null ? 'starting'
+      : (local ? 'same-town' : tracking.progress + '%');
     const acc = tracking.lastPos?.accuracy ? Math.round(tracking.lastPos.accuracy) + 'm accuracy' : 'locating…';
     return `<span class="badge" style="background:#dcfce7;color:#166534">Live GPS on · route ${p} · ${acc}</span>`;
   }
@@ -389,6 +392,15 @@
       }
     } catch (_) {}
   })();
+
+  // Re-ping whenever the rider brings the app back to the foreground
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'visible' || !tracking.jobId) return;
+    try {
+      const pos = await getCurrentPosition({ timeout: 8000 });
+      await syncPing(tracking.jobId, pos, { force: true });
+    } catch (_) {}
+  });
 
   // GPS manual controls (act on the rider's first active trip)
   async function firstActiveJob() {
