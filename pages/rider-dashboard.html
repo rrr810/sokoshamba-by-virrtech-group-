@@ -156,12 +156,21 @@
 
   /* ================================================= LIVE GPS TRACKING */
   // One watch at a time, bound to the job the rider is currently driving.
-  let tracking = { jobId: null, stop: null, lastSync: 0, lastPos: null, route: null };
+  let tracking = { jobId: null, stop: null, lastSync: 0, lastPos: null, route: null, startedAt: null };
+  const GPS_KEY = 'sokoshamba.rider.gpsJob';
+
+  function persistGps(jobId) {
+    try { jobId ? localStorage.setItem(GPS_KEY, jobId) : localStorage.removeItem(GPS_KEY); } catch (_) {}
+  }
+  function persistedGps() {
+    try { return localStorage.getItem(GPS_KEY); } catch (_) { return null; }
+  }
 
   function stopTracking(silent) {
     if (tracking.stop) { tracking.stop(); tracking.stop = null; }
     tracking.jobId = null;
     tracking.route = null;
+    persistGps(null);
     if (!silent) updateTrackingBadge();
   }
 
@@ -205,6 +214,8 @@
     stopTracking(true);
     tracking.jobId = job.id;
     tracking.lastSync = 0;
+    tracking.startedAt = Date.now();
+    persistGps(job.id);
 
     const route = {
       origin: coordsFor(job.pickup_location, job.pickup_county),
@@ -244,6 +255,10 @@
   function updateTrackingBadge(progress) {
     const el = document.getElementById('gpsStatus');
     if (!el) return;
+    // Auto-resume the badge after a re-render if a trip was already being shared
+    if (!tracking.jobId && persistedGps()) {
+      tracking.jobId = persistedGps();
+    }
     if (!tracking.jobId) {
       el.innerHTML = '<span class="badge" style="background:#f1f5f9;color:#475569">GPS idle — start a trip to share live location</span>';
       return;
@@ -359,6 +374,20 @@
       toast('Could not confirm delivery. Try again.', 'error');
     }
   }
+
+  // Resume GPS sharing automatically if the rider reloads mid-trip
+  (async () => {
+    const saved = persistedGps();
+    if (!saved) return;
+    try {
+      const { data } = await sb.from('delivery_jobs').select('*').eq('id', saved).maybeSingle();
+      if (data && ['picked_up', 'accepted'].includes(data.status)) {
+        startTracking(data);
+      } else {
+        persistGps(null);
+      }
+    } catch (_) {}
+  })();
 
   // GPS manual controls (act on the rider's first active trip)
   async function firstActiveJob() {
@@ -504,7 +533,7 @@
           </p>
         </div>
         <div class="card__body">
-          ${hasActiveTrip ? `<div class="alert alert--info mb-4"><span></span><span> Complete your current delivery before accepting another job.</span></div>` : ''}
+          ${hasActiveTrip ? `<div class="alert alert--info mb-4"><span>Complete your current delivery before accepting another job.</span></div>` : ''}
           ${available.length ? available.map(j => {
             const order = j.orders || {};
             const buyer = j._buyer || {};
