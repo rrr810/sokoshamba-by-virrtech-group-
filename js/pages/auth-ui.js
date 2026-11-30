@@ -194,9 +194,30 @@ if (forgotForm) {
     if (!valid) return;
     const btn = forgotForm.querySelector('button[type="submit"]');
     setButtonLoading(btn, true, 'Sending…');
-    const { data, error } = await auth.resetPassword(values.email);
+    // Send the reset mail through our own Resend pipeline. Supabase's built-in
+    // mailer is rate limited to a handful of messages per hour and drops the rest,
+    // which is why reset links were often never delivered.
+    let mailed = null;
+    try {
+      const r = await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'password_reset', to: values.email })
+      });
+      mailed = await r.json().catch(() => null);
+      if (!r.ok) mailed = { ok: false, error: mailed?.error || 'send failed' };
+    } catch (_) { mailed = null; }
+
+    // Fall back to the Supabase mailer if our endpoint is unreachable.
+    if (!mailed || !mailed.ok) {
+      const { error } = await auth.resetPassword(values.email);
+      if (error && (!mailed || !mailed.ok)) {
+        setButtonLoading(btn, false);
+        return alertBox('error', escapeHtml(error.message));
+      }
+    }
+
     setButtonLoading(btn, false);
-    if (error) return alertBox('error', escapeHtml(error.message));
     forgotForm.hidden = true;
     const successBox = qs('#forgotSuccess');
     if (successBox) successBox.hidden = false;
