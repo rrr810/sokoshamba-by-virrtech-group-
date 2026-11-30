@@ -30,9 +30,63 @@ function project(from, to, at) {
   };
 }
 
-function routeSvg({ origin, dest, current, phase, sameTown }) {
+function routeSvg({ origin, dest, current, phase, sameTown, pct, fromLabel, toLabel }) {
   const w = 640, h = 240, pad = 34;
-  const has = origin && dest;
+  const tone = PHASES[phase]?.tone || '#15803d';
+
+  if (!origin && !dest && !sameTown) {
+    return `<div style="padding:26px;text-align:center;color:#64748b;font-size:13px">
+      Route map opens once a transport partner is assigned.</div>`;
+  }
+
+  // Same-town trips have ~identical centroids, so a geographic plot is meaningless.
+  // Draw a clean schematic: two stops and the rider's position along the journey.
+  if (sameTown || !origin || !dest) {
+    const o = { x: 96, y: 176 };
+    const d = { x: 544, y: 78 };
+    const cx = 320, cy = 92;
+    const t = Math.max(0, Math.min(1, (pct == null ? 0 : pct) / 100));
+    const pt = {
+      x: (1 - t) * (1 - t) * o.x + 2 * (1 - t) * t * cx + t * t * d.x,
+      y: (1 - t) * (1 - t) * o.y + 2 * (1 - t) * t * cy + t * t * d.y
+    };
+    return `
+  <div style="position:relative;border-radius:14px;overflow:hidden;border:1px solid #dbe6df;background:
+      radial-gradient(circle at 18% 24%, #eef7f0 0%, #ffffff 55%, #f4faf5 100%)">
+    <svg viewBox="0 0 ${w} ${h}" width="100%" height="240" role="img" aria-label="Delivery progress"
+         style="display:block">
+      <defs>
+        <pattern id="lt-grid2" width="26" height="26" patternUnits="userSpaceOnUse">
+          <path d="M 26 0 L 0 0 0 26" fill="none" stroke="#e8efe9" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="${w}" height="${h}" fill="url(#lt-grid2)"/>
+      <path d="M ${o.x} ${o.y} Q ${cx} ${cy} ${d.x} ${d.y}" fill="none" stroke="#bbf7d0" stroke-width="9" stroke-linecap="round"/>
+      <path d="M ${o.x} ${o.y} Q ${cx} ${cy} ${d.x} ${d.y}" fill="none" stroke="#16a34a" stroke-width="3"
+            stroke-linecap="round" stroke-dasharray="7 6">
+        <animate attributeName="stroke-dashoffset" values="26;0" dur="1.4s" repeatCount="indefinite"/>
+      </path>
+      <path d="M ${o.x} ${o.y} Q ${cx} ${cy} ${pt.x} ${pt.y}" fill="none" stroke="#0d9488" stroke-width="4"
+            stroke-linecap="round" opacity="0.85"/>
+      <circle cx="${o.x}" cy="${o.y}" r="8" fill="#0f766e" stroke="#fff" stroke-width="2.5"/>
+      <text x="${o.x}" y="${o.y + 26}" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">${esc(fromLabel || 'Farm depot')}</text>
+      <circle cx="${d.x}" cy="${d.y}" r="8" fill="#b91c1c" stroke="#fff" stroke-width="2.5"/>
+      <text x="${d.x}" y="${d.y - 16}" font-size="11.5" font-weight="700" fill="#b91c1c" text-anchor="middle">${esc(toLabel || 'Your address')}</text>
+      <g>
+        <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="16" fill="${tone}" opacity="0.16">
+          <animate attributeName="r" values="10;20;10" dur="2.4s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="7.5" fill="${tone}" stroke="#fff" stroke-width="2.5"/>
+      </g>
+      <text x="${pt.x.toFixed(1)}" y="${(pt.y - 22).toFixed(1)}" font-size="11" font-weight="700" fill="#334155" text-anchor="middle">Rider</text>
+    </svg>
+    <div style="position:absolute;left:10px;top:10px;background:rgba(255,255,255,.94);border:1px solid #dbe6df;
+                border-radius:10px;padding:6px 11px;font-size:11.5px;font-weight:700;color:#14532d">
+      Same-town delivery
+    </div>
+  </div>`;
+  }
+
   const toX = (c) => {
     const minLng = Math.min(origin.lng, dest.lng), maxLng = Math.max(origin.lng, dest.lng);
     const span = Math.max(maxLng - minLng, 0.35);
@@ -44,16 +98,10 @@ function routeSvg({ origin, dest, current, phase, sameTown }) {
     return h - pad - ((c.lat - minLat) / span) * (h - pad * 2);
   };
 
-  if (!has) {
-    return `<div style="padding:26px;text-align:center;color:#64748b;font-size:13px">
-      Route map opens once a transport partner is assigned.</div>`;
-  }
-
   const o = { x: toX(origin), y: toY(origin) };
   const d = { x: toX(dest), y: toY(dest) };
   const c = current ? { x: toX(current), y: toY(current) } : null;
 
-  // A gentle curve so the route reads as a road, not a ruler line.
   const mx = (o.x + d.x) / 2 + (d.y - o.y) * 0.16;
   const my = (o.y + d.y) / 2 - (d.x - o.x) * 0.16;
   const path = `M ${o.x} ${o.y} Q ${mx} ${my} ${d.x} ${d.y}`;
@@ -70,10 +118,10 @@ function routeSvg({ origin, dest, current, phase, sameTown }) {
 
   const riderMarker = c ? `
     <g>
-      <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="16" fill="${PHASES[phase]?.tone || '#15803d'}" opacity="0.16">
+      <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="16" fill="${tone}" opacity="0.16">
         <animate attributeName="r" values="10;20;10" dur="2.4s" repeatCount="indefinite"/>
       </circle>
-      <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="7" fill="${PHASES[phase]?.tone || '#15803d'}" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="7" fill="${tone}" stroke="#fff" stroke-width="2.5"/>
     </g>` : '';
 
   return `
@@ -102,7 +150,7 @@ function routeSvg({ origin, dest, current, phase, sameTown }) {
     </svg>
     <div style="position:absolute;left:10px;top:10px;background:rgba(255,255,255,.94);border:1px solid #dbe6df;
                 border-radius:10px;padding:6px 11px;font-size:11.5px;font-weight:700;color:#14532d">
-      ${sameTown ? 'Same-town delivery' : 'County-to-county delivery'}
+      County-to-county delivery
     </div>
   </div>`;
 }
@@ -195,7 +243,9 @@ export function mountLiveTracking(el, opts = {}) {
     $('ltMap').innerHTML = routeSvg({
       origin: origin ? { ...origin, label: feed.pickup_county || origin.label } : null,
       dest: dest ? { ...dest, label: feed.dropoff_county || dest.label } : null,
-      current, phase, sameTown
+      current, phase, sameTown, pct,
+      fromLabel: feed.pickup_county || 'Farm depot',
+      toLabel: feed.dropoff_county || 'Your address'
     });
 
     $('ltLeft').textContent = phase === 'delivered' ? 'Arrived'
