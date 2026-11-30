@@ -100,6 +100,7 @@ module.exports = async function handler(req, res) {
         town: order.address?.town || null
       },
       transport: job ? {
+        jobId: job.id,
         status: job.status,
         vehicle: job.vehicle_type,
         originCounty: job.pickup_county,

@@ -239,6 +239,7 @@ export function mountLiveTracking(el, opts = {}) {
       const r = await fetch(`${apiBase}?ref=${encodeURIComponent(reference)}`, { cache: 'no-store' });
       const j = await r.json();
       if (!j.ok) return;
+      if (j.transport) subscribeJob(j.transport.jobId);
       if (j.transport && j.live) {
         feed = {
           job_status: j.transport.status,
@@ -298,16 +299,20 @@ export function mountLiveTracking(el, opts = {}) {
     } catch (e) { console.warn('[tracking] realtime unavailable', e.message); }
   }
 
-  if (sb && (jobId || orderId)) {
-    load();
-    poll = setInterval(load, 20000);
-  } else {
+  // The public API always works (guest buyers included); the authenticated view
+  // adds realtime columns when the visitor is a party to the order.
+  loadViaApi();
+  poll = setInterval(() => {
+    if (sb && (jobId || orderId)) load();
     loadViaApi();
-    poll = setInterval(loadViaApi, 12000);
-  }
+  }, 12000);
+  if (sb && (jobId || orderId)) setTimeout(load, 900);
 
   return {
-    refresh: () => (sb && (jobId || orderId) ? load() : loadViaApi()),
+    refresh: () => {
+      loadViaApi();
+      if (sb && (jobId || orderId)) load();
+    },
     stop() {
       stopped = true;
       if (poll) clearInterval(poll);
