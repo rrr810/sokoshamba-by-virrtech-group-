@@ -530,7 +530,8 @@ function wireFarmerActions(user) {
  const timeline = order?.timeline || [];
  timeline.push({ label: 'Produce prepared & packaged by farmer · Waiting for rider pickup', at: now });
 
- // Update local state immediately with valid schema status 'Ready'store.updateOrder(order?.id || orderRef, {
+ // Update local state immediately with valid schema status 'Ready'
+ store.updateOrder(order?.id || orderRef, {
  status: 'Ready',
  timeline
  });
