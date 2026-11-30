@@ -38,14 +38,37 @@ export const COUNTY_COORDS = {
 
 const norm = (v) => String(v || '').trim().toLowerCase().replace(/\s+/g, '');
 
-/** Resolve coordinates for a town/county string. */
+const NOISE = /\b(farm|depot|depots|town|centre|center|market|stage|road|rd|junction|estate|gate|street|st)\b/g;
+
+/** Split "Eldoret, Uasin Gishu Farm Depot" into candidate place names. */
+function candidates(place) {
+  return String(place || '')
+    .split(/[,/|·]/)
+    .map(p => p.replace(NOISE, ' ').trim())
+    .filter(Boolean);
+}
+
+/**
+ * Resolve coordinates for a place string, a county, or a messy
+ * "Town, County Farm Depot" style label.
+ */
 export function coordsFor(place, county) {
-  const t = TOWN_COORDS[norm(place)];
-  if (t) return { lat: t[0], lng: t[1], label: place };
-  const c = COUNTY_COORDS[norm(county)];
-  if (c) return { lat: c[0], lng: c[1], label: county };
-  const c2 = COUNTY_COORDS[norm(place)];
-  if (c2) return { lat: c2[0], lng: c2[1], label: place };
+  // 1. Exact town match
+  const direct = TOWN_COORDS[norm(place)];
+  if (direct) return { lat: direct[0], lng: direct[1], label: place };
+
+  // 2. Try each comma-separated segment as a town, then as a county
+  for (const cand of candidates(place)) {
+    const t = TOWN_COORDS[norm(cand)];
+    if (t) return { lat: t[0], lng: t[1], label: cand };
+    const c = COUNTY_COORDS[norm(cand)];
+    if (c) return { lat: c[0], lng: c[1], label: cand };
+  }
+
+  // 3. Explicit county
+  const cc = COUNTY_COORDS[norm(county)];
+  if (cc) return { lat: cc[0], lng: cc[1], label: county };
+
   return null;
 }
 
