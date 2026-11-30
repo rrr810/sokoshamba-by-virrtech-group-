@@ -59,7 +59,7 @@ const IMAGES = {
 // Per-product image map (real Unsplash photo per listing)
 const PRODUCT_IMAGES = {
   'Grade 1 Dry White Maize (90kg Bag)': 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=800&q=70',
-  'Yellow Maize (90kg Bag)': 'https://images.unsplash.com/photo-1601593768799-76d0a7d0e5b0?auto=format&fit=crop&w=800&q=70',
+  'Yellow Maize (90kg Bag)': 'https://live.staticflickr.com/8674/16546307682_7b4ed92d11_b.jpg',
   'Pishori Rice (50kg Bag)': 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=70',
   'Basmati Rice (50kg Bag)': 'https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=800&q=70',
   'Sorghum (90kg Bag)': 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=800&q=70',
@@ -78,7 +78,7 @@ const PRODUCT_IMAGES = {
   'Capsicum / Hoho — Crate': 'https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=800&q=70',
   'Carrots — 50kg Bag': 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=800&q=70',
   'Irish Potatoes — 50kg Bag': 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=800&q=70',
-  'Sweet Potatoes — 50kg Bag': 'https://images.unsplash.com/photo-1596097635121-14b63b7a0c19?auto=format&fit=crop&w=800&q=70',
+  'Sweet Potatoes — 50kg Bag': 'https://live.staticflickr.com/5100/5562921825_7591ab5cc5_b.jpg',
   'Avocado — Hass (10kg Crate)': 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=800&q=70',
   'Bananas — Apple Banana (Bunch)': 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=800&q=70',
   'Mangoes — Ngowe (Crate)': 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=800&q=70',
@@ -101,16 +101,16 @@ const PRODUCT_IMAGES = {
   'Tomato Seed — Anna F1 (10g)': 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=800&q=70',
   'DAP Fertilizer (50kg Bag)': 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=800&q=70',
   'CAN Fertilizer (50kg Bag)': 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=70',
-  'NPK 17-17-17 (50kg Bag)': 'https://images.unsplash.com/photo-1592982537447-6f2a6a0c7f8a?auto=format&fit=crop&w=800&q=70',
+  'NPK 17-17-17 (50kg Bag)': 'https://upload.wikimedia.org/wikipedia/commons/7/75/NPK_Fertilizer.png',
   'Organic Manure (50kg Bag)': 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=800&q=70',
   'Dairy Meal — 70kg Bag': 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=70',
   'Chicken Feed — Layers Mash (50kg)': 'https://images.unsplash.com/photo-1612170153139-6f881ff067e0?auto=format&fit=crop&w=800&q=70',
   'Chicken Feed — Broiler Starter (50kg)': 'https://images.unsplash.com/photo-1569429593410-b498b3fb3387?auto=format&fit=crop&w=800&q=70',
   'Mineral Lick Block (5kg)': 'https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=800&q=70',
   'Jembe / Hand Hoe': 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=800&q=70',
-  'Knapsack Sprayer (16 Litres)': 'https://images.unsplash.com/photo-1592982537447-6f2a6a0c7f8a?auto=format&fit=crop&w=800&q=70',
+  'Knapsack Sprayer (16 Litres)': 'https://live.staticflickr.com/8045/8147291362_ef97115da5_b.jpg',
   'Drip Irrigation Kit (1 Acre)': 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=800&q=70',
-  'Wheelbarrow — Heavy Duty': 'https://images.unsplash.com/photo-1592982537447-6f2a6a0c7f8a?auto=format&fit=crop&w=800&q=70',
+  'Wheelbarrow — Heavy Duty': 'https://upload.wikimedia.org/wikipedia/commons/7/70/Wheelbarrow_Farm_-_geograph.org.uk_-_6906292.jpg',
   'Water Tank — 1000 Litres': 'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=800&q=70'
 };
 
