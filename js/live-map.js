@@ -47,7 +47,8 @@ export function renderRouteMap(el, opts = {}) {
   const totalKm = haversineKm(origin, dest);
   const remainingKm = current ? haversineKm(current, dest) : totalKm;
   const progress = current ? progressAlongRoute(origin, dest, current) : 0;
-  const eta = formatEta(estimateEta(remainingKm, opts.avgSpeedKmh || 35));
+  const etaMin = Number.isFinite(opts.etaMinutes) ? opts.etaMinutes : estimateEta(remainingKm, opts.avgSpeedKmh || 35);
+  const eta = formatEta(etaMin);
 
   el.innerHTML = `
   <div class="route-map" style="position:relative;border-radius:14px;overflow:hidden;border:1px solid #dbe6df;background:#f6faf7">

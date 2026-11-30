@@ -169,18 +169,23 @@ async function startLiveTracking(order) {
     const totalKm = origin && dest ? haversineKm(origin, dest) : (t.distanceKm || 0);
     const remaining = current && dest ? haversineKm(current, dest) : totalKm;
 
+    const etaMinutes = current
+      ? (live?.etaMinutes || estimateEta(remaining, live?.speedKmh || 35))
+      : null;
+
     renderRouteMap(mapEl, {
       origin, dest, current,
       originLabel: t.originTown || t.originCounty || 'Farm depot',
       destLabel: data.destination?.town || data.destination?.county || 'Delivery point',
       riderLabel: data.rider ? data.rider.firstName : 'Rider',
+      etaMinutes,
       height: 300
     });
 
     if (vehicleEl) vehicleEl.textContent = t.vehicle || '—';
     if (remainEl) remainEl.textContent = totalKm ? `${Math.round(remaining)} km` : '—';
     if (etaEl) etaEl.textContent = current
-      ? formatEta(live?.etaMinutes || estimateEta(remaining, live?.speedKmh || 35))
+      ? formatEta(etaMinutes)
       : (t.status === 'delivered' ? 'Delivered' : 'On schedule');
 
     if (pill) {
@@ -198,7 +203,7 @@ async function startLiveTracking(order) {
     }
 
     if (riderLine && data.rider) {
-      const etaText = current ? formatEta(live?.etaMinutes || estimateEta(remaining, live?.speedKmh || 35)) : null;
+      const etaText = current ? formatEta(etaMinutes) : null;
       riderLine.innerHTML = `Transport: <strong>${escapeHtml(data.rider.firstName)}</strong>`
         + ` · ${escapeHtml(data.rider.vehicle || t.vehicle || '')}`
         + (data.rider.rating ? ` · rated ${Number(data.rider.rating).toFixed(1)}/5` : '')
