@@ -1,5 +1,6 @@
 /** auth-ui.js — controller for login / register / forgot / reset / verify pages. */
 import { auth } from '../auth.js';
+import { getSupabase } from '../supabase-client.js';
 import { store } from '../state.js';
 import { rules, validateForm, liveValidate, setFieldError, normalizePhone } from '../validation.js';
 import { qs, qsa, toast, setButtonLoading, escapeHtml, getParam, page } from '../ui.js';
@@ -230,14 +231,33 @@ if (resetForm) {
   const schema = { password: [rules.required, rules.password], confirmPassword: [rules.required] };
   liveValidate(resetForm, schema);
 
+  const params = new URLSearchParams(window.location.search);
+  const tokenHash = params.get('token_hash');
+  const recoverType = params.get('type') || 'recovery';
   const hasTokenInHash = window.location.hash && window.location.hash.includes('access_token');
-  const hasCodeParam = window.location.search && window.location.search.includes('code');
+  const hasCodeParam = params.has('code');
   const warningBox = qs('#tokenWarning');
 
-  if (!hasTokenInHash && !hasCodeParam && !isDemo()) {
-    if (warningBox) warningBox.hidden = false;
+  // Password-recovery links arrive as ?token_hash=…&type=recovery and must be
+  // exchanged for a session before the form can update anything.
+  let ready = Promise.resolve();
+  if (tokenHash) {
+    ready = (async () => {
+      const sb = await getSupabase();
+      const { error } = sb
+        ? await sb.auth.verifyOtp({ type: recoverType, token_hash: tokenHash })
+        : { error: new Error('Service unavailable') };
+      if (error) {
+        if (warningBox) warningBox.hidden = false;
+        alertBox('error', 'This reset link has expired or was already used. Request a new one.');
+      } else {
+        if (warningBox) warningBox.hidden = true;
+        window.history.replaceState({}, '', 'reset-password.html');
+      }
+    })();
   } else {
-    if (warningBox) warningBox.hidden = true;
+    const ok = hasTokenInHash || hasCodeParam;
+    if (warningBox) warningBox.hidden = ok || isDemo();
   }
 
   resetForm.addEventListener('submit', async (e) => {
@@ -250,8 +270,9 @@ if (resetForm) {
     }
     const btn = resetForm.querySelector('button[type="submit"]');
     setButtonLoading(btn, true, 'Updating…');
-    
+
     try {
+      await ready;
       const { data, error } = await auth.updatePassword(values.password);
       setButtonLoading(btn, false);
       if (error) return alertBox('error', escapeHtml(error.message));

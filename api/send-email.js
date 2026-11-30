@@ -157,10 +157,16 @@ module.exports = async function(req, res) {
       const gen = await supabaseAdmin('/auth/v1/admin/generate_link', 'POST', {
         type: 'recovery',
         email: target,
-        options: { redirect_to: `${site}/pages/reset-password.html` }
+        redirect_to: `${site}/pages/reset-password.html`
       });
 
-      const link = gen?.action_link || gen?.properties?.action_link;
+      // Prefer a token_hash link on our own domain: Supabase's action_link bounces
+      // through /auth/v1/verify and lands on the site root without the session.
+      const hashed = gen?.hashed_token;
+      const link = hashed
+        ? `${site}/pages/reset-password.html?token_hash=${encodeURIComponent(hashed)}&type=recovery`
+        : (gen?.action_link || gen?.properties?.action_link);
+
       // Never reveal whether the address exists.
       if (!link) {
         console.warn('[password_reset] no link generated for', target, gen?.msg || gen?.error_description || '');
