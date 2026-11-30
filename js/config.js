@@ -34,8 +34,8 @@ export const APP = Object.freeze({
 /* ============================================================ SUPABASE */
 
 export const SUPABASE = {
-  url: 'https://wihsjgaqfpzrigofzfzb.supabase.co',
-  anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndpaHNqZ2FxZnB6cmlnb2Z6ZnpiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU4NDg5MTEsImV4cCI6MjEwMTQyNDkxMX0.DwdG_SDdhA5x_wflmKeuIhDoDtl6to539KydDnS3SH4',
+  url: 'https://qkadfqhvqbcmljyymzda.supabase.co',
+  anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrYWRmcWh2cWJjbWxqeXltemRhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNTA2MzUsImV4cCI6MjExMTYyNjYzNX0.9w8_Zp54hT8iRPptkhqLybD6wmq7VblMc7BHxviA4vM',
   buckets: {
     productImages: 'product-images',
     avatars: 'avatars'

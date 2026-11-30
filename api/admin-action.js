@@ -6,7 +6,7 @@
 const https = require('https');
 
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndpaHNqZ2FxZnB6cmlnb2Z6ZnpiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU4NDg5MTEsImV4cCI6MjEwMTQyNDkxMX0.DwdG_SDdhA5x_wflmKeuIhDoDtl6to539KydDnS3SH4';
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrYWRmcWh2cWJjbWxqeXltemRhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNTA2MzUsImV4cCI6MjExMTYyNjYzNX0.9w8_Zp54hT8iRPptkhqLybD6wmq7VblMc7BHxviA4vM';
 const RESEND_KEY = process.env.RESEND_API_KEY;
 const EMAIL_FROM = process.env.EMAIL_FROM || 'SokoShamba <orders@sokoshamba.co.ke>';
 
@@ -14,7 +14,7 @@ async function verifyAdmin(token) {
   if (!token) return null;
   return new Promise((resolve) => {
     const req = https.request({
-      hostname: 'wihsjgaqfpzrigofzfzb.supabase.co', path: '/auth/v1/user', method: 'GET',
+      hostname: 'qkadfqhvqbcmljyymzda.supabase.co', path: '/auth/v1/user', method: 'GET',
       headers: { 'Authorization': `Bearer ${token}`, 'apikey': SUPABASE_ANON_KEY }
     }, (res) => {
       let data = '';
@@ -24,7 +24,7 @@ async function verifyAdmin(token) {
           const user = JSON.parse(data);
           if (!user.id) { resolve(null); return; }
           const req2 = https.request({
-            hostname: 'wihsjgaqfpzrigofzfzb.supabase.co',
+            hostname: 'qkadfqhvqbcmljyymzda.supabase.co',
             path: `/rest/v1/profiles?id=eq.${user.id}&select=id,full_name,email,account_type`,
             method: 'GET',
             headers: { 'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`, 'apikey': SUPABASE_SERVICE_KEY }
@@ -57,7 +57,7 @@ async function updateOrder(ref, patch) {
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ref);
     const filter = isUuid ? `id=eq.${ref}` : `reference=eq.${ref}`;
     const req = https.request({
-      hostname: 'wihsjgaqfpzrigofzfzb.supabase.co', path: `/rest/v1/orders?${filter}`, method: 'PATCH',
+      hostname: 'qkadfqhvqbcmljyymzda.supabase.co', path: `/rest/v1/orders?${filter}`, method: 'PATCH',
       headers: { 'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`, 'apikey': SUPABASE_SERVICE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' }
     }, (res) => {
       let data = '';
@@ -76,7 +76,7 @@ async function fetchOrder(ref) {
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ref);
     const filter = isUuid ? `id=eq.${ref}` : `reference=eq.${ref}`;
     const req = https.request({
-      hostname: 'wihsjgaqfpzrigofzfzb.supabase.co',
+      hostname: 'qkadfqhvqbcmljyymzda.supabase.co',
       path: `/rest/v1/orders?${filter}&select=*,items:order_items(*)`,
       method: 'GET',
       headers: { 'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`, 'apikey': SUPABASE_SERVICE_KEY }

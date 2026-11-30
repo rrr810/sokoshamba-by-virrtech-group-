@@ -431,50 +431,65 @@ function paymentStep() {
 
       try {
         const sb = await getSupabase();
+        let accessToken = null;
         if (sb) {
-          const { data: insertedOrder, error: orderErr } = await sb.from('orders').insert({
-            reference: orderRef,
-            buyer_id: user?.id || null,
-            seller_id: sellerId,
-            subtotal: fin.subtotal,
-            buyer_service_fee: fin.buyerServiceFee,
-            delivery_fee: fin.deliveryFee,
-            total: fin.total,
-            farmer_commission_rate: fin.farmerCommissionRate,
-            farmer_commission: fin.farmerCommission,
-            farmer_net_payout: fin.farmerNetPayout,
-            payment_method: methodLabel,
-            payment_status: 'Paid',
-            status: 'Payment Received',
-            payout_status: 'pending',
-            mpesa_receipt: receiptCode,
-            address: delivery,
-            timeline: orderObj.timeline
-          }).select('id').single();
+          const { data: { session } } = await sb.auth.getSession();
+          accessToken = session?.access_token || null;
+        }
 
-          if (!orderErr && insertedOrder) {
-            orderDbId = insertedOrder.id;
+        const vehicle = getRecommendedVehicle(deliveryOpts.weightKg);
+        const riderPayout = Math.round(fin.deliveryFee * 0.90);
 
-            // Create delivery job for riders to accept
-            const vehicle = getRecommendedVehicle(deliveryOpts.weightKg);
-            const riderPayout = Math.round(fin.deliveryFee * 0.90);
-            const platformCut = fin.deliveryFee - riderPayout;
+        const res = await fetch('/api/place-order', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+          },
+          body: JSON.stringify({
+            order: {
+              reference: orderRef,
+              sellerId,
+              subtotal: fin.subtotal,
+              serviceFee: fin.buyerServiceFee,
+              deliveryFee: fin.deliveryFee,
+              total: fin.total,
+              farmerCommissionRate: fin.farmerCommissionRate,
+              farmerCommission: fin.farmerCommission,
+              farmerNetPayout: fin.farmerNetPayout,
+              paymentMethod: methodLabel,
+              mpesaReceipt: receiptCode,
+              address: delivery,
+              timeline: orderTimeline
+            },
+            items: items.map(i => ({
+              productId: i.id || i.productId || null,
+              name: i.name,
+              price: i.price,
+              qty: i.qty,
+              unit: i.unit,
+              image: i.image || null
+            })),
+            deliveryJob: {
+              vehicleType: vehicle.name || 'Boda-boda',
+              distanceKm: deliveryOpts.distanceKm,
+              weightKg: deliveryOpts.weightKg,
+              feeTotal: fin.deliveryFee,
+              riderEarns: riderPayout,
+              platformEarns: fin.deliveryFee - riderPayout,
+              pickupCounty: sellerCounty,
+              pickupLocation: (items[0]?.location || 'Eldoret') + ', ' + sellerCounty + ' Farm Depot',
+              dropoffCounty: delivery?.county || 'Nairobi',
+              dropoffLocation: (delivery?.town || '') + ', ' + (delivery?.line || '')
+            }
+          })
+        });
 
-            await sb.from('delivery_jobs').insert({
-              order_id: insertedOrder.id,
-              status: 'available',
-              vehicle_type: vehicle.name || 'Boda-boda',
-              distance_km: deliveryOpts.distanceKm,
-              weight_kg: deliveryOpts.weightKg,
-              fee_total: fin.deliveryFee,
-              rider_earns: riderPayout,
-              platform_earns: platformCut,
-              pickup_county: sellerCounty,
-              pickup_location: (items[0]?.location || 'Eldoret') + ', ' + sellerCounty + ' Farm Depot',
-              dropoff_county: delivery?.county || 'Nairobi',
-              dropoff_location: (delivery?.town || '') + ', ' + (delivery?.line || '')
-            });
-          }
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || !out.ok) {
+          console.warn('[checkout] order persistence note:', out.error || res.status, out.detail || '');
+        } else {
+          orderDbId = out.orderId || null;
         }
       } catch (e) {
         console.warn('[checkout] Supabase insert note:', e);

@@ -5,13 +5,13 @@
 const https = require('https');
 
 const PAYSTACK_SECRET = process.env.PAYSTACK_SECRET_KEY;
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndpaHNqZ2FxZnB6cmlnb2Z6ZnpiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU4NDg5MTEsImV4cCI6MjEwMTQyNDkxMX0.DwdG_SDdhA5x_wflmKeuIhDoDtl6to539KydDnS3SH4';
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrYWRmcWh2cWJjbWxqeXltemRhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNTA2MzUsImV4cCI6MjExMTYyNjYzNX0.9w8_Zp54hT8iRPptkhqLybD6wmq7VblMc7BHxviA4vM';
 
 async function verifyUser(accessToken) {
   if (!accessToken) return null;
   return new Promise((resolve) => {
     const req = https.request({
-      hostname: 'wihsjgaqfpzrigofzfzb.supabase.co', path: '/auth/v1/user', method: 'GET',
+      hostname: 'qkadfqhvqbcmljyymzda.supabase.co', path: '/auth/v1/user', method: 'GET',
       headers: { 'Authorization': `Bearer ${accessToken}`, 'apikey': SUPABASE_ANON_KEY }
     }, (res) => {
       let data = '';
