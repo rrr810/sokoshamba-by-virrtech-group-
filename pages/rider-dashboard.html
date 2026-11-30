@@ -80,12 +80,36 @@
     if (!sb) return { available: [], active: [], completed: [] };
 
     try {
-      // Available jobs (no rider assigned yet)
-      const { data: avail } = await sb.from('delivery_jobs')
-        .select('*, orders!inner(id, reference, subtotal, total, status, buyer_id, seller_id, address, items:order_items(*))')
-        .eq('status', 'available')
+      // Available jobs — read from the masked job board view.
+      // The job board deliberately carries NO buyer name, phone or exact address.
+      const { data: availRows, error: availErr } = await sb.from('rider_job_board')
+        .select('*')
         .order('created_at', { ascending: false })
         .limit(20);
+      if (availErr) console.warn('[fetchJobs] job board:', availErr.message);
+
+      const avail = (availRows || []).map(r => ({
+        id: r.job_id,
+        order_id: r.order_id,
+        status: 'available',
+        vehicle_type: r.vehicle_type,
+        distance_km: r.distance_km,
+        weight_kg: r.weight_kg,
+        fee_total: r.fee_total,
+        rider_earns: r.rider_earns,
+        pickup_county: r.pickup_county,
+        pickup_location: r.pickup_location,
+        dropoff_county: r.dropoff_county,
+        created_at: r.created_at,
+        orders: {
+          id: r.order_id,
+          reference: r.reference,
+          subtotal: r.subtotal,
+          total: r.total,
+          items: r.item_count ? [{ name: r.item_names, price: null, qty: null, unit: '' }] : []
+        },
+        _masked: true
+      }));
 
       // My active jobs (accepted or picked up)
       const { data: active } = await sb.from('delivery_jobs')
@@ -471,8 +495,13 @@
       <!-- AVAILABLE JOBS -->
       <section class="card mb-6">
         <div class="card__head flex justify-between items-center wrap gap-2">
-          <h2> Available Jobs Pool (${available.length})</h2>
+          <h2>Available Jobs Pool (${available.length})</h2>
           <button class="btn btn--outline btn--sm" id="btnRefresh">Refresh</button>
+        </div>
+        <div class="card__body" style="padding-bottom:0">
+          <p class="small muted" style="margin:0 0 8px">
+            Buyer names, phone numbers and exact addresses stay hidden until you accept a job — that is how SokoShamba protects buyers.
+          </p>
         </div>
         <div class="card__body">
           ${hasActiveTrip ? `<div class="alert alert--info mb-4"><span></span><span> Complete your current delivery before accepting another job.</span></div>` : ''}
