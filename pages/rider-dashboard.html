@@ -180,6 +180,7 @@
     tracking.lastSync = now;
     tracking.lastPos = pos;
 
+    if (pos && pos.accuracy) tracking.accuracy = pos.accuracy;
     let payload = {
       job_id: jobId,
       rider_id: user.id,
@@ -252,20 +253,20 @@
     }
   }
 
-  function updateTrackingBadge(progress) {
-    const el = document.getElementById('gpsStatus');
-    if (!el) return;
-    // Auto-resume the badge after a re-render if a trip was already being shared
-    if (!tracking.jobId && persistedGps()) {
-      tracking.jobId = persistedGps();
-    }
+  // Badge content is derived from state, so it stays correct across re-renders.
+  function gpsBadgeHtml() {
     if (!tracking.jobId) {
-      el.innerHTML = '<span class="badge" style="background:#f1f5f9;color:#475569">GPS idle — start a trip to share live location</span>';
-      return;
+      return '<span class="badge" style="background:#f1f5f9;color:#475569">GPS idle — start a trip to share live location</span>';
     }
-    const p = progress == null ? '—' : progress + '%';
+    const p = tracking.progress == null ? 'starting' : tracking.progress + '%';
     const acc = tracking.lastPos?.accuracy ? Math.round(tracking.lastPos.accuracy) + 'm accuracy' : 'locating…';
-    el.innerHTML = `<span class="badge" style="background:#dcfce7;color:#166534">Live GPS on — route ${p} — ${acc}</span>`;
+    return `<span class="badge" style="background:#dcfce7;color:#166534">Live GPS on · route ${p} · ${acc}</span>`;
+  }
+
+  function updateTrackingBadge(progress) {
+    if (progress !== undefined) tracking.progress = progress;
+    const el = document.getElementById('gpsStatus');
+    if (el) el.innerHTML = gpsBadgeHtml();
   }
 
   // Accept a delivery job
@@ -436,7 +437,7 @@
 
       <!-- LIVE GPS STATUS -->
       <div class="card card--pad mb-4" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-        <div id="gpsStatus"><span class="badge" style="background:#f1f5f9;color:#475569">GPS idle — start a trip to share live location</span></div>
+        <div id="gpsStatus">${gpsBadgeHtml()}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn--outline btn--sm" id="btnGpsStart">Start GPS Sharing</button>
           <button class="btn btn--ghost btn--sm" id="btnGpsStop">Stop GPS</button>
@@ -592,6 +593,7 @@
     `;
 
     // Wire buttons
+    updateTrackingBadge();
     document.getElementById('btnRefresh')?.addEventListener('click', () => { render(); toast('Refreshed!', 'info'); });
 
     document.querySelectorAll('[data-accept]').forEach(btn => {
