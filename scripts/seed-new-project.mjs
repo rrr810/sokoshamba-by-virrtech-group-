@@ -55,6 +55,65 @@ const IMAGES = {
   'farm-equipment': 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=800&q=70'
 };
 
+
+// Per-product image map (real Unsplash photo per listing)
+const PRODUCT_IMAGES = {
+  'Grade 1 Dry White Maize (90kg Bag)': 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=800&q=70',
+  'Yellow Maize (90kg Bag)': 'https://images.unsplash.com/photo-1601593768799-76d0a7d0e5b0?auto=format&fit=crop&w=800&q=70',
+  'Pishori Rice (50kg Bag)': 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=70',
+  'Basmati Rice (50kg Bag)': 'https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=800&q=70',
+  'Sorghum (90kg Bag)': 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=800&q=70',
+  'Millet (50kg Bag)': 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=70',
+  'Wheat Grain (90kg Bag)': 'https://images.unsplash.com/photo-1501430654243-c934cec2e1c0?auto=format&fit=crop&w=800&q=70',
+  'Beans — Red Kidney (50kg Bag)': 'https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=800&q=70',
+  'Beans — Rose Coco (50kg Bag)': 'https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=800&q=70',
+  'Beans — Nyayo (50kg Bag)': 'https://images.unsplash.com/photo-1603052875302-d376b7c0638a?auto=format&fit=crop&w=800&q=70',
+  'Green Grams / Ndengu (50kg Bag)': 'https://images.unsplash.com/photo-1614961233913-a5113a4a34ed?auto=format&fit=crop&w=800&q=70',
+  'Cowpeas / Kunde (50kg Bag)': 'https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=800&q=70',
+  'Sukuma Wiki (Kale) — Crate': 'https://images.unsplash.com/photo-1524179091875-bf99a9a6af57?auto=format&fit=crop&w=800&q=70',
+  'Spinach — Crate': 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=800&q=70',
+  'Cabbage — Head': 'https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?auto=format&fit=crop&w=800&q=70',
+  'Tomatoes — Crate (50kg)': 'https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=800&q=70',
+  'Onions — 50kg Bag': 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=800&q=70',
+  'Capsicum / Hoho — Crate': 'https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=800&q=70',
+  'Carrots — 50kg Bag': 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=800&q=70',
+  'Irish Potatoes — 50kg Bag': 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=800&q=70',
+  'Sweet Potatoes — 50kg Bag': 'https://images.unsplash.com/photo-1596097635121-14b63b7a0c19?auto=format&fit=crop&w=800&q=70',
+  'Avocado — Hass (10kg Crate)': 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=800&q=70',
+  'Bananas — Apple Banana (Bunch)': 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=800&q=70',
+  'Mangoes — Ngowe (Crate)': 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=800&q=70',
+  'Pineapples — Each': 'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=800&q=70',
+  'Watermelons — Each': 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=800&q=70',
+  'Passion Fruit — 10kg Crate': 'https://images.unsplash.com/photo-1604497181015-76590d828b75?auto=format&fit=crop&w=800&q=70',
+  'Oranges — 10kg Crate': 'https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=800&q=70',
+  'Dairy Heifer — Friesian': 'https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=800&q=70',
+  'Bull — Boran (Grade)': 'https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?auto=format&fit=crop&w=800&q=70',
+  'Goat — Dairy (Saanen Cross)': 'https://images.unsplash.com/photo-1524024973431-2ad916746881?auto=format&fit=crop&w=800&q=70',
+  'Sheep — Dorper': 'https://images.unsplash.com/photo-1584824486509-112e4181ff6b?auto=format&fit=crop&w=800&q=70',
+  'Layers — Point of Lay (16 weeks)': 'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=800&q=70',
+  'Broilers — 1kg Live Weight': 'https://images.unsplash.com/photo-1604848698030-c434ba08ece1?auto=format&fit=crop&w=800&q=70',
+  'Kienyeji Chicken — Live': 'https://images.unsplash.com/photo-1518492104633-130d0cc84637?auto=format&fit=crop&w=800&q=70',
+  'Eggs — Tray (30)': 'https://images.unsplash.com/photo-1506976785307-8732e854ad03?auto=format&fit=crop&w=800&q=70',
+  'Fresh Milk — 1 Litre': 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=800&q=70',
+  'Mursik / Fermented Milk — 1 Litre': 'https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=800&q=70',
+  'Maize Seed — H614 (2kg)': 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=800&q=70',
+  'Bean Seed — KAT/B-1 (2kg)': 'https://images.unsplash.com/photo-1530968033775-2c92736b131e?auto=format&fit=crop&w=800&q=70',
+  'Tomato Seed — Anna F1 (10g)': 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=800&q=70',
+  'DAP Fertilizer (50kg Bag)': 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=800&q=70',
+  'CAN Fertilizer (50kg Bag)': 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=70',
+  'NPK 17-17-17 (50kg Bag)': 'https://images.unsplash.com/photo-1592982537447-6f2a6a0c7f8a?auto=format&fit=crop&w=800&q=70',
+  'Organic Manure (50kg Bag)': 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=800&q=70',
+  'Dairy Meal — 70kg Bag': 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=70',
+  'Chicken Feed — Layers Mash (50kg)': 'https://images.unsplash.com/photo-1612170153139-6f881ff067e0?auto=format&fit=crop&w=800&q=70',
+  'Chicken Feed — Broiler Starter (50kg)': 'https://images.unsplash.com/photo-1569429593410-b498b3fb3387?auto=format&fit=crop&w=800&q=70',
+  'Mineral Lick Block (5kg)': 'https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=800&q=70',
+  'Jembe / Hand Hoe': 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=800&q=70',
+  'Knapsack Sprayer (16 Litres)': 'https://images.unsplash.com/photo-1592982537447-6f2a6a0c7f8a?auto=format&fit=crop&w=800&q=70',
+  'Drip Irrigation Kit (1 Acre)': 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=800&q=70',
+  'Wheelbarrow — Heavy Duty': 'https://images.unsplash.com/photo-1592982537447-6f2a6a0c7f8a?auto=format&fit=crop&w=800&q=70',
+  'Water Tank — 1000 Litres': 'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=800&q=70'
+};
+
 // ---------- product catalogue (mirrors js/seed-data.js) ----------
 const { SEED_PRODUCTS } = await import('../js/seed-data.js');
 
@@ -132,7 +191,7 @@ async function main() {
   if (!existingProducts.length) {
     inserted = await rest('products', 'POST', rows, 'return=representation');
     console.log('products inserted:', inserted.length);
-    const imgs = inserted.map((prod, i) => ({ product_id: prod.id, url: IMAGES[prod.category_id] || IMAGES.cereals, position: 0 }));
+    const imgs = inserted.map(prod => ({ product_id: prod.id, url: PRODUCT_IMAGES[prod.name] || IMAGES[prod.category_id] || IMAGES.cereals, position: 0 }));
     await rest('product_images', 'POST', imgs, 'return=minimal');
     console.log('product images inserted:', imgs.length);
   } else {

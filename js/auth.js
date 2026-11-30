@@ -275,7 +275,18 @@ export const auth = {
         store.setUser(userObj);
         return ok(userObj);
       }
-      
+
+      // Auto-confirm is enabled on the backend, so a missing session means the
+      // project still requires email verification. Try signing in immediately.
+      const { data: signInData } = await sb.auth.signInWithPassword({
+        email: cleanEmail,
+        password
+      });
+      if (signInData && signInData.session) {
+        store.setUser(userObj);
+        return ok(userObj);
+      }
+
       store.setUser(userObj);
       return ok({ ...userObj, needsVerification: true });
     } catch (err) {

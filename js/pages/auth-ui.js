@@ -160,7 +160,21 @@ if (registerForm) {
     });
     setButtonLoading(btn, false);
     if (error) return alertBox('error', escapeHtml(error.message));
-    alertBox('success', 'Account created. Taking you to email verification…');
+
+    // Signed in immediately (email auto-confirmed) -> go straight to the dashboard.
+    if (data && !data.needsVerification) {
+      alertBox('success', 'Account created. Taking you to your dashboard…');
+      toast('Welcome to SokoShamba!', 'success');
+      const dest = data.accountType === 'admin' ? 'admin.html'
+        : data.accountType === 'farmer' || data.accountType === 'supplier' ? 'farmer-dashboard.html'
+        : data.accountType === 'rider' ? 'rider-dashboard.html'
+        : data.accountType === 'service' ? 'services.html'
+        : 'buyer-dashboard.html';
+      setTimeout(() => { location.href = dest; }, 900);
+      return;
+    }
+
+    alertBox('success', 'Account created. Check your email to verify your address.');
     toast('Welcome to SokoShamba!', 'success');
     setTimeout(() => { location.href = 'verify-email.html'; }, 900);
   });

@@ -1,0 +1,66 @@
+0 verbose cli /usr/bin/node /usr/lib/node_modules/npm/bin/npm-cli.js
+1 info using npm@10.8.2
+2 info using node@v20.20.2
+3 silly config load:file:/usr/lib/node_modules/npm/npmrc
+4 silly config load:file:/home/user/.npmrc
+5 silly config load:file:/usr/etc/npmrc
+6 verbose title npm exec playwright@1.49.0 install chromium
+7 verbose argv "exec" "--yes" "--" "playwright@1.49.0" "install" "chromium"
+8 verbose logfile logs-max:10 dir:/home/user/.npm/_logs/2026-11-30T16_07_23_799Z-
+9 verbose logfile /home/user/.npm/_logs/2026-11-30T16_07_23_799Z-debug-0.log
+10 silly logfile done cleaning log files
+11 silly packumentCache heap:997720064 maxSize:249430016 maxEntrySize:124715008
+12 http fetch GET 200 https://registry.npmjs.org/playwright 121ms (cache revalidated)
+13 silly packumentCache heap:997720064 maxSize:249430016 maxEntrySize:124715008
+14 silly packumentCache heap:997720064 maxSize:249430016 maxEntrySize:124715008
+15 silly idealTree buildDeps
+16 silly fetch manifest playwright@1.49.0
+17 silly packumentCache full:https://registry.npmjs.org/playwright cache-miss
+18 http fetch GET 200 https://registry.npmjs.org/playwright 42ms (cache hit)
+19 silly packumentCache full:https://registry.npmjs.org/playwright set size:17085445 disposed:false
+20 silly placeDep ROOT playwright@1.49.0 OK for:  want: 1.49.0
+21 silly fetch manifest playwright-core@1.49.0
+22 silly packumentCache full:https://registry.npmjs.org/playwright-core cache-miss
+23 http fetch GET 200 https://registry.npmjs.org/playwright-core 45ms (cache hit)
+24 silly packumentCache full:https://registry.npmjs.org/playwright-core set size:18742491 disposed:false
+25 silly fetch manifest fsevents@2.3.2
+26 silly packumentCache full:https://registry.npmjs.org/fsevents cache-miss
+27 http fetch GET 200 https://registry.npmjs.org/fsevents 39ms (cache miss)
+28 silly packumentCache full:https://registry.npmjs.org/fsevents set size:undefined disposed:false
+29 silly placeDep ROOT fsevents@2.3.2 OK for: playwright@1.49.0 want: 2.3.2
+30 silly placeDep ROOT playwright-core@1.49.0 OK for: playwright@1.49.0 want: 1.49.0
+31 silly reify moves {}
+32 silly audit bulk request {
+32 silly audit   playwright: [ '1.49.0' ],
+32 silly audit   fsevents: [ '2.3.2' ],
+32 silly audit   'playwright-core': [ '1.49.0' ]
+32 silly audit }
+33 verbose reify failed optional dependency /home/user/.npm/_npx/bbb8a2c4738e2b0c/node_modules/fsevents
+34 silly reify mark deleted [ '/home/user/.npm/_npx/bbb8a2c4738e2b0c/node_modules/fsevents' ]
+35 silly tarball no local data for playwright-core@https://registry.npmjs.org/playwright-core/-/playwright-core-1.49.0.tgz. Extracting by manifest.
+36 silly tarball no local data for playwright@https://registry.npmjs.org/playwright/-/playwright-1.49.0.tgz. Extracting by manifest.
+37 http fetch POST 200 https://registry.npmjs.org/-/npm/v1/security/advisories/bulk 37ms
+38 silly audit report {
+38 silly audit report   playwright: [
+38 silly audit report     {
+38 silly audit report       id: 1109208,
+38 silly audit report       url: 'https://github.com/advisories/GHSA-7mvr-c777-76hp',
+38 silly audit report       title: 'Playwright downloads and installs browsers without verifying the authenticity of the SSL certificate',
+38 silly audit report       severity: 'high',
+38 silly audit report       vulnerable_versions: '<1.55.1',
+38 silly audit report       cwe: [Array],
+38 silly audit report       cvss: [Object]
+38 silly audit report     }
+38 silly audit report   ]
+38 silly audit report }
+39 silly packumentCache corgi:https://registry.npmjs.org/playwright cache-miss
+40 http fetch GET 200 https://registry.npmjs.org/playwright 30ms (cache hit)
+41 silly packumentCache corgi:https://registry.npmjs.org/playwright set size:8230149 disposed:false
+42 http fetch GET 200 https://registry.npmjs.org/playwright/-/playwright-1.49.0.tgz 1047ms (cache miss)
+43 http fetch GET 200 https://registry.npmjs.org/playwright-core/-/playwright-core-1.49.0.tgz 2266ms (cache miss)
+44 verbose cwd /home/user
+45 verbose os Linux 6.1.189+
+46 verbose node v20.20.2
+47 verbose npm  v10.8.2
+48 verbose exit 0
+49 info ok
