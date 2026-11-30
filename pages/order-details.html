@@ -80,6 +80,38 @@
  console.warn('[loadOrder] sync note:', err);
     }
 
+    // 3. Public tracking API — works for guest buyers who are not signed in
+ if ((!o || !o.subtotal) && id) {
+ try {
+ const apiRes = await fetch(`/api/order-track?ref=${encodeURIComponent(id)}`);
+ const apiData = await apiRes.json();
+ if (apiData && apiData.ok) {
+ const sum = apiData.summary || {};
+ o = {
+   ...(o || {}),
+   id: o?.id || apiData.reference,
+   reference: apiData.reference,
+   status: apiData.status,
+   payment_status: apiData.paymentStatus,
+   subtotal: sum.subtotal,
+   buyer_service_fee: sum.serviceFee,
+   delivery_fee: sum.deliveryFee,
+   total: sum.total,
+   farmer_net_payout: sum.farmerNetPayout,
+   paymentMethod: sum.paymentMethod,
+   mpesa_receipt: sum.mpesaReceipt,
+   created_at: sum.createdAt,
+   timeline: (sum.timeline && sum.timeline.length) ? sum.timeline : (o?.timeline || []),
+   address: { name: sum.buyerName, county: sum.county, town: sum.town },
+   items: (apiData.items || []).map(i => ({ name: i.name, price: i.price, qty: i.qty, unit: i.unit, image: i.image })),
+   _public: true
+ };
+        }
+      } catch (e) {
+ console.warn('[loadOrder] public tracking note:', e);
+      }
+    }
+
  if (!o && allOrders.length > 0) {
  o = allOrders[0];
     }

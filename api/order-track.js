@@ -65,9 +65,11 @@ module.exports = async function handler(req, res) {
   if (!ref) return json(res, 400, { ok: false, error: 'Missing order reference' });
 
   try {
-    const orders = await get(`/rest/v1/orders?reference=eq.${encodeURIComponent(ref)}&select=id,reference,status,payment_status,total,delivery_fee,created_at,address,picked_up_at,delivery_confirmed_at,rider_id&limit=1`);
+    const orders = await get(`/rest/v1/orders?reference=eq.${encodeURIComponent(ref)}&select=id,reference,status,payment_status,total,subtotal,delivery_fee,buyer_service_fee,farmer_commission,farmer_net_payout,payment_method,mpesa_receipt,created_at,address,timeline,picked_up_at,delivery_confirmed_at,rider_id&limit=1`);
     if (!orders.length) return json(res, 404, { ok: false, error: 'Order not found' });
     const order = orders[0];
+
+    const items = await get(`/rest/v1/order_items?order_id=eq.${order.id}&select=name_snapshot,price_snapshot,qty,unit,image_url&limit=50`);
 
     const jobs = await get(`/rest/v1/delivery_jobs?order_id=eq.${order.id}&select=id,status,vehicle_type,pickup_county,pickup_location,dropoff_county,dropoff_location,distance_km,progress_pct,last_ping_at,tracking_started_at,pickup_at,delivered_at,rider_id&limit=1`);
     const job = jobs[0] || null;
@@ -112,7 +114,28 @@ module.exports = async function handler(req, res) {
       rider,
       live: last ? { lat: last.lat, lng: last.lng, accuracy: last.accuracy_m, speedKmh: last.speed_kmh, etaMinutes: last.eta_min, recordedAt: last.recorded_at } : null,
       pickedUpAt: order.picked_up_at,
-      deliveredAt: order.delivery_confirmed_at
+      deliveredAt: order.delivery_confirmed_at,
+      summary: {
+        subtotal: order.subtotal,
+        serviceFee: order.buyer_service_fee,
+        deliveryFee: order.delivery_fee,
+        total: order.total,
+        farmerNetPayout: order.farmer_net_payout,
+        paymentMethod: order.payment_method,
+        mpesaReceipt: order.mpesa_receipt,
+        createdAt: order.created_at,
+        timeline: Array.isArray(order.timeline) ? order.timeline.slice(-12) : [],
+        buyerName: order.address?.name || null,
+        county: order.address?.county || null,
+        town: order.address?.town || null
+      },
+      items: (items || []).map(i => ({
+        name: i.name_snapshot,
+        price: i.price_snapshot,
+        qty: i.qty,
+        unit: i.unit,
+        image: i.image_url
+      }))
     });
   } catch (err) {
     console.error('[order-track]', err.message);
