@@ -78,6 +78,7 @@ module.exports = async function handler(req, res) {
     let last = null;
     if (job && job.rider_id) {
       const profiles = await get(`/rest/v1/profiles?id=eq.${job.rider_id}&select=full_name,vehicle_type,rating,verified`);
+      const riderJob = job;
       if (profiles[0]) {
         rider = {
           firstName: firstName(profiles[0].full_name),
@@ -86,7 +87,7 @@ module.exports = async function handler(req, res) {
           verified: !!profiles[0].verified
         };
       }
-      const pings = await get(`/rest/v1/delivery_locations?job_id=eq.${job.id}&select=lat,lng,accuracy_m,speed_kmh,progress_pct:distance_from_origin_km,eta_min,recorded_at&order=recorded_at.desc&limit=1`);
+      const pings = await get(`/rest/v1/delivery_locations?job_id=eq.${job.id}&select=lat,lng,accuracy_m,speed_kmh,travelled_km:distance_from_origin_km,phase,eta_min,recorded_at&order=recorded_at.desc&limit=1`);
       last = pings[0] || null;
     }
 
@@ -110,10 +111,11 @@ module.exports = async function handler(req, res) {
         progressPct: job.progress_pct,
         pickedUpAt: job.pickup_at,
         deliveredAt: job.delivered_at,
-        lastPingAt: job.last_ping_at
+        lastPingAt: job.last_ping_at,
+        pickupCounty: job.pickup_county
       } : null,
       rider,
-      live: last ? { lat: last.lat, lng: last.lng, accuracy: last.accuracy_m, speedKmh: last.speed_kmh, etaMinutes: last.eta_min, recordedAt: last.recorded_at } : null,
+      live: last ? { lat: last.lat, lng: last.lng, accuracy: last.accuracy_m, speedKmh: last.speed_kmh, etaMinutes: last.eta_min, recordedAt: last.recorded_at, travelledKm: last.progress_pct, phase: last.phase } : null,
       pickedUpAt: order.picked_up_at,
       deliveredAt: order.delivery_confirmed_at,
       summary: {

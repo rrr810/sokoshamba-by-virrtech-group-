@@ -230,9 +230,14 @@ export function mountLiveTracking(el, opts = {}) {
     const eta = estimateEta(remaining, speed);
 
     const pctRaw = feed.progress_pct != null ? Number(feed.progress_pct) : null;
-    const pct = phase === 'delivered' ? 100
-      : (pctRaw != null ? Math.max(0, Math.min(100, Math.round(pctRaw)))
-        : (totalKm ? Math.round(((totalKm - remaining) / totalKm) * 100) : (current ? 15 : 0)));
+    const travelled = Number(feed.travelled_km);
+    const fromPing = Number.isFinite(travelled) && totalKm > 0
+      ? Math.round(Math.max(0, Math.min(1, travelled / totalKm)) * 100) : null;
+    let pct = phase === 'delivered' ? 100
+      : (pctRaw != null && pctRaw > 0 ? Math.max(0, Math.min(100, Math.round(pctRaw)))
+        : (fromPing != null ? fromPing
+          : (totalKm ? Math.round(((totalKm - remaining) / totalKm) * 100) : (current ? 15 : 0))));
+    pct = Math.max(0, Math.min(100, pct));
 
     const meta = PHASES[phase] || PHASES.to_pickup;
     const pill = $('ltPill');
@@ -309,6 +314,7 @@ export function mountLiveTracking(el, opts = {}) {
           delivered_at: j.transport.deliveredAt,
           lat: j.live.lat, lng: j.live.lng, speed_kmh: j.live.speedKmh,
           recorded_at: j.live.recordedAt, reference: j.reference,
+          travelled_km: j.live.travelledKm, phase: j.live.phase,
           rider_name: j.rider?.firstName || null
         };
         feed.pickup_location = j.transport.originTown;

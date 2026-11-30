@@ -161,8 +161,12 @@ async function startLiveTracking(order) {
     orderId: order.id,
     reference: ref,
     apiBase: '/api/order-track',
-    onData: () => {
+    onData: (f) => {
       card.hidden = false;
+      if (f) {
+        currentOrder = currentOrder || {};
+        currentOrder.transport = { originCounty: f.pickup_county, destinationCounty: f.dropoff_county };
+      }
       // The live card replaces the older static status block.
       const legacy = document.getElementById('deliveryTrackingCard');
       if (legacy) legacy.hidden = true;
@@ -189,7 +193,7 @@ async function startLiveTracking(order) {
  const totalWeightKg = estimateCargoWeight(items);
  const recVehicle = getRecommendedVehicle(totalWeightKg);
 
- const pickupLocation = items[0]?.county || o.address?.county || 'Uasin Gishu';
+ const pickupLocation = o.job?.pickup_county || o.transport?.originCounty || items[0]?.county || 'Uasin Gishu';
  const dropoffLocation = (o.address?.town ? o.address.town + ', ' : '') + (o.address?.line ? o.address.line + ', ' : '') + (o.address?.county || 'Kenya');
  const buyerName = o.buyerName || o.address?.name || 'Customer';
  const buyerPhone = o.buyerPhone || o.address?.phone || '+254 740 793 959';
