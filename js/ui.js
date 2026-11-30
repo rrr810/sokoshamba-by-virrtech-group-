@@ -10,14 +10,14 @@ export const qs = (sel, root = document) => root.querySelector(sel);
 export const qsa = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 export function url(path) {
-  const inPages = location.pathname.includes('/pages/');
-  const clean = String(path).replace(/^\/+/, '');
-  return (inPages ? '../' : './') + clean;
+ const inPages = location.pathname.includes('/pages/');
+ const clean = String(path).replace(/^\/+/, '');
+ return (inPages ? '../' : './') + clean;
 }
 export function page(name) { return url('pages/' + name); }
 
 export function escapeHtml(str = '') {
-  return String(str).replace(/[&<>"']/g, (c) => (
+ return String(str).replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
   ));
 }
@@ -28,30 +28,30 @@ export const formatKES = (n) =>
 export const formatNumber = (n) => Number(n || 0).toLocaleString('en-KE');
 
 export function formatDate(value) {
-  const d = new Date(value);
-  if (isNaN(d)) return String(value ?? '');
-  return d.toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' });
+ const d = new Date(value);
+ if (isNaN(d)) return String(value ?? '');
+ return d.toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 export function timeAgo(value) {
-  const d = new Date(String(value).replace(' ', 'T'));
-  if (isNaN(d)) return '';
-  const mins = Math.round((Date.now() - d.getTime()) / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.round(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  const days = Math.round(hrs / 24);
-  if (days < 30) return `${days}d ago`;
-  return formatDate(d);
+ const d = new Date(String(value).replace(' ', 'T'));
+ if (isNaN(d)) return '';
+ const mins = Math.round((Date.now() - d.getTime()) / 60000);
+ if (mins < 1) return 'just now';
+ if (mins < 60) return `${mins}m ago`;
+ const hrs = Math.round(mins / 60);
+ if (hrs < 24) return `${hrs}h ago`;
+ const days = Math.round(hrs / 24);
+ if (days < 30) return `${days}d ago`;
+ return formatDate(d);
 }
 
 export function debounce(fn, wait = 280) {
-  let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), wait); };
+ let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), wait); };
 }
 
 export const initials = (name = '?') =>
-  name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('');
+ name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('');
 
 /* -------------------------------------------------------------- HEADER */
 const NAV_LINKS = [
@@ -68,34 +68,34 @@ const NAV_LINKS = [
 
 /** Where each account type's "My Dashboard" link should point. */
 const ROLE_HOME = {
-  farmer: 'farmer-dashboard.html',
-  buyer: 'buyer-dashboard.html',
-  supplier: 'supplier-dashboard.html',
-  rider: 'rider-dashboard.html',
-  service: 'service-dashboard.html',
-  admin: 'admin.html'
+ farmer: 'farmer-dashboard.html',
+ buyer: 'buyer-dashboard.html',
+ supplier: 'supplier-dashboard.html',
+ rider: 'rider-dashboard.html',
+ service: 'service-dashboard.html',
+ admin: 'admin.html'
 };
 
 function currentFile() {
-  const parts = location.pathname.split('/');
-  return parts[parts.length - 1] || 'index.html';
+ const parts = location.pathname.split('/');
+ return parts[parts.length - 1] || 'index.html';
 }
 
 export function renderHeader(activeKey = '') {
-  const mount = qs('#site-header');
-  if (!mount) return;
-  const user = store.getUser();
-  const cartCount = store.cartCount();
-  const unread = store.unreadCount();
-  const file = currentFile();
+ const mount = qs('#site-header');
+ if (!mount) return;
+ const user = store.getUser();
+ const cartCount = store.cartCount();
+ const unread = store.unreadCount();
+ const file = currentFile();
 
-  const links = NAV_LINKS.map((l) => {
-    const target = l.href.split('#')[0].split('/').pop();
-    const active = target === file && (activeKey ? activeKey === l.label : true);
-    return `<a href="${url(l.href)}"${active ? ' class="active" aria-current="page"' : ''}>${l.label}</a>`;
+ const links = NAV_LINKS.map((l) => {
+ const target = l.href.split('#')[0].split('/').pop();
+ const active = target === file && (activeKey ? activeKey === l.label : true);
+ return `<a href="${url(l.href)}"${active ? ' class="active" aria-current="page"' : ''}>${l.label}</a>`;
   }).join('');
 
-  mount.innerHTML = `
+ mount.innerHTML = `
   ${isDemo() ? `<div class="demo-ribbon" role="status">Demo mode — no backend connected. All data is sample data stored in your browser.</div>` : ''}
   <header class="site-header">
     <div class="container site-header__inner">
@@ -147,71 +147,71 @@ export function renderHeader(activeKey = '') {
     </div>
   </header>`;
 
-  wireHeader();
+ wireHeader();
 }
 
 function wireHeader() {
-  const toggle = qs('#navToggle');
-  const nav = qs('#primaryNav');
-  toggle?.addEventListener('click', () => {
-    const open = nav.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', String(open));
+ const toggle = qs('#navToggle');
+ const nav = qs('#primaryNav');
+ toggle?.addEventListener('click', () => {
+ const open = nav.classList.toggle('open');
+ toggle.setAttribute('aria-expanded', String(open));
   });
 
-  setupDropdown('#notifBtn', '#notifPanel', renderNotifPanel);
-  setupDropdown('#accountBtn', '#accountPanel');
+ setupDropdown('#notifBtn', '#notifPanel', renderNotifPanel);
+ setupDropdown('#accountBtn', '#accountPanel');
 
-  qs('#btnSwitchRole')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const user = store.getUser();
-    if (!user) return;
-    const newRole = user.accountType === 'farmer' ? 'buyer' : 'farmer';
-    const updated = { ...user, accountType: newRole, role: newRole };
-    store.setUser(updated);
-    toast(`Switched to ${newRole.toUpperCase()} mode! 🔄`, 'success');
-    setTimeout(() => {
-      window.location.href = page(ROLE_HOME[newRole]);
+ qs('#btnSwitchRole')?.addEventListener('click', (e) => {
+ e.stopPropagation();
+ const user = store.getUser();
+ if (!user) return;
+ const newRole = user.accountType === 'farmer' ? 'buyer' : 'farmer';
+ const updated = { ...user, accountType: newRole, role: newRole };
+ store.setUser(updated);
+ toast(`Switched to ${newRole.toUpperCase()} mode! `, 'success');
+ setTimeout(() => {
+ window.location.href = page(ROLE_HOME[newRole]);
     }, 400);
   });
 }
 
 function setupDropdown(btnSel, panelSel, onOpen) {
-  const btn = qs(btnSel), panel = qs(panelSel);
-  if (!btn || !panel) return;
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const willOpen = panel.hidden;
-    qsa('.dropdown__panel').forEach((p) => { p.hidden = true; });
-    qsa('[aria-haspopup="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
-    panel.hidden = !willOpen;
-    btn.setAttribute('aria-expanded', String(willOpen));
-    if (willOpen && onOpen) onOpen(panel);
+ const btn = qs(btnSel), panel = qs(panelSel);
+ if (!btn || !panel) return;
+ btn.addEventListener('click', (e) => {
+ e.stopPropagation();
+ const willOpen = panel.hidden;
+ qsa('.dropdown__panel').forEach((p) => { p.hidden = true; });
+ qsa('[aria-haspopup="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+ panel.hidden = !willOpen;
+ btn.setAttribute('aria-expanded', String(willOpen));
+ if (willOpen && onOpen) onOpen(panel);
   });
-  panel.addEventListener('click', (e) => {
+ panel.addEventListener('click', (e) => {
     // Let [data-action] buttons (like Log out) bubble up to app.js.
-    if (!e.target.closest('[data-action]')) {
-      e.stopPropagation();
+ if (!e.target.closest('[data-action]')) {
+ e.stopPropagation();
     }
   });
-  document.addEventListener('click', () => { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
+ document.addEventListener('click', () => { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); });
+ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
 }
 
-const NOTIF_ICONS = { order: '📦', payment: '💳', message: '💬', listing: '🏷️', system: '⚙️' };
+const NOTIF_ICONS = { order: '', payment: '', message: '', listing: '', system: '' };
 
 export function renderNotifPanel(panel) {
-  const items = store.getNotifications().slice(0, 6);
-  panel.innerHTML = `
+ const items = store.getNotifications().slice(0, 6);
+ panel.innerHTML = `
     <div class="dropdown__head">
       <h4>Notifications</h4>
       <button class="btn btn--ghost btn--sm" data-action="mark-all-read">Mark all read</button>
     </div>
     ${items.length ? items.map((n) => {
-      const isRiderJob = n.title?.toLowerCase().includes('job') || n.title?.toLowerCase().includes('delivery') || n.body?.toLowerCase().includes('rider');
-      const targetUrl = isRiderJob ? page('rider-dashboard.html') : page('orders.html');
-      return `
+ const isRiderJob = n.title?.toLowerCase().includes('job') || n.title?.toLowerCase().includes('delivery') || n.body?.toLowerCase().includes('rider');
+ const targetUrl = isRiderJob ? page('rider-dashboard.html') : page('orders.html');
+ return `
       <a class="notif-item ${n.read ? '' : 'unread'}" href="${targetUrl}" data-action="read-notification" data-id="${n.id}" style="text-decoration:none;color:inherit;cursor:pointer">
-        <span class="notif-item__icon" aria-hidden="true">${NOTIF_ICONS[n.type] || '🔔'}</span>
+        <span class="notif-item__icon" aria-hidden="true">${NOTIF_ICONS[n.type] || ''}</span>
         <span>
           <span class="notif-item__title">${escapeHtml(n.title)}</span>
           <span class="notif-item__body">${escapeHtml(n.body)}</span>
@@ -223,30 +223,30 @@ export function renderNotifPanel(panel) {
       <a class="btn btn--outline btn--sm btn--block" href="${page('notifications.html')}">View all notifications</a>
     </div>`;
 
-  panel.querySelector('[data-action="mark-all-read"]')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    store.markAllRead();
-    refreshHeaderBadges();
-    renderNotifPanel(panel);
-    toast('All notifications marked as read.', 'success');
+ panel.querySelector('[data-action="mark-all-read"]')?.addEventListener('click', (e) => {
+ e.stopPropagation();
+ store.markAllRead();
+ refreshHeaderBadges();
+ renderNotifPanel(panel);
+ toast('All notifications marked as read.', 'success');
   });
 }
 
 export function refreshHeaderBadges() {
-  const cart = qs('#cartBadge'), notif = qs('#notifBadge');
-  const c = store.cartCount(), u = store.unreadCount();
-  if (cart) { cart.textContent = c; cart.hidden = !c; }
-  if (notif) { notif.textContent = u; notif.hidden = !u; }
+ const cart = qs('#cartBadge'), notif = qs('#notifBadge');
+ const c = store.cartCount(), u = store.unreadCount();
+ if (cart) { cart.textContent = c; cart.hidden = !c; }
+ if (notif) { notif.textContent = u; notif.hidden = !u; }
 }
 
 /* -------------------------------------------------------------- FOOTER */
 export function renderFooter() {
-  const mount = qs('#site-footer');
-  if (!mount) return;
-  const col = (title, links) => `
+ const mount = qs('#site-footer');
+ if (!mount) return;
+ const col = (title, links) => `
     <div><h5>${title}</h5><ul>${links.map(([l, h]) => `<li><a href="${h}">${l}</a></li>`).join('')}</ul></div>`;
 
-  mount.innerHTML = `
+ mount.innerHTML = `
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
@@ -266,19 +266,18 @@ export function renderFooter() {
             ${APP.officeLocation}
           </p>
           <p class="small" style="margin-top:10px">
-            <a href="https://wa.me/${APP.whatsapp}" target="_blank" rel="noopener" style="color:#7bd6a4;font-weight:600">
-              💚 Chat on WhatsApp
+            <a href="https://wa.me/${APP.whatsapp}" target="_blank" rel="noopener" style="color:#7bd6a4;font-weight:600">Chat on WhatsApp
             </a>
           </p>
         </div>
-        ${col('Marketplace', [['Browse Produce', page('marketplace.html')], ['Sell a Product', page('sell.html')], ['📦 Bulk Orders', page('bulk-orders.html')], ['Agricultural Services', page('services.html')], ['Market Prices', page('market-prices.html')], ['My Orders', page('orders.html')]])}
-        ${col('Tools & Resources', [['🌱 Start Farming', page('start-farming.html')], ['🛠️ Farm Tools', page('farm-tools.html')], ['🧮 Cost Calculator', page('calculator.html')], ['💰 Loan Calculator', page('loan-calculator.html')]])}
+        ${col('Marketplace', [['Browse Produce', page('marketplace.html')], ['Sell a Product', page('sell.html')], [' Bulk Orders', page('bulk-orders.html')], ['Agricultural Services', page('services.html')], ['Market Prices', page('market-prices.html')], ['My Orders', page('orders.html')]])}
+        ${col('Tools & Resources', [[' Start Farming', page('start-farming.html')], [' Farm Tools', page('farm-tools.html')], [' Cost Calculator', page('calculator.html')], [' Loan Calculator', page('loan-calculator.html')]])}
         ${col('Company & Leadership', [['Founder (Ryan Lagat)', page('founder.html')], ['About SokoShamba', page('about.html')], ['Contact Us', page('contact.html')], ['Create Account', page('register.html')], ['Sign In', page('login.html')]])}
         ${col('Support & Policies', [['Help Center & FAQ', page('help.html')], ['Customer Support', page('contact.html')], ['Privacy Policy', page('privacy.html')], ['Terms of Service', page('terms.html')]])}
       </div>
       <div class="footer-bottom">
         <span>© ${APP.yearFounded}–${new Date().getFullYear()} ${APP.brandName}. Created by ${APP.founder.name}.</span>
-        <span>A <a href="${APP.parentUrl}" target="_blank" rel="noopener" style="color:#cfe6d9;text-decoration:underline">VirrTech</a> Product · Paystack Live · Supabase Cloud · Kenya 🇰🇪</span>
+        <span>A <a href="${APP.parentUrl}" target="_blank" rel="noopener" style="color:#cfe6d9;text-decoration:underline">VirrTech</a> Product · Paystack Live · Supabase Cloud · Kenya </span>
       </div>
     </div>
   </footer>`;
@@ -286,29 +285,29 @@ export function renderFooter() {
 
 /* --------------------------------------------------- WHATSAPP FLOATING BTN */
 export function renderWhatsAppButton() {
-  if (document.getElementById('waFloat')) return;
+ if (document.getElementById('waFloat')) return;
 
-  const btn = document.createElement('a');
-  btn.id = 'waFloat';
-  btn.href = `https://wa.me/${APP.whatsapp}?text=${encodeURIComponent('Hi SokoShamba team! I need help with:')}`;
-  btn.target = '_blank';
-  btn.rel = 'noopener';
-  btn.setAttribute('aria-label', 'Chat with SokoShamba on WhatsApp');
-  btn.title = 'Chat with us on WhatsApp';
-  btn.innerHTML = `
+ const btn = document.createElement('a');
+ btn.id = 'waFloat';
+ btn.href = `https://wa.me/${APP.whatsapp}?text=${encodeURIComponent('Hi SokoShamba team! I need help with:')}`;
+ btn.target = '_blank';
+ btn.rel = 'noopener';
+ btn.setAttribute('aria-label', 'Chat with SokoShamba on WhatsApp');
+ btn.title = 'Chat with us on WhatsApp';
+ btn.innerHTML = `
     <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.999-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
     </svg>
     <span class="wa-float__label">Chat with us</span>`;
 
-  const style = document.createElement('style');
-  style.textContent = `
+ const style = document.createElement('style');
+ style.textContent = `
     #waFloat{position:fixed;bottom:20px;right:20px;z-index:150;display:flex;align-items:center;gap:10px;
-      background:#25D366;color:#fff;padding:12px 18px 12px 14px;border-radius:50px;
-      box-shadow:0 8px 24px rgba(37,211,102,.4);text-decoration:none;font-weight:700;font-size:14px;
-      transition:transform .2s ease,box-shadow .2s ease;animation:waPulse 2.4s ease-in-out infinite;}
+ background:#25D366;color:#fff;padding:12px 18px 12px 14px;border-radius:50px;
+ box-shadow:0 8px 24px rgba(37,211,102,.4);text-decoration:none;font-weight:700;font-size:14px;
+ transition:transform .2s ease,box-shadow .2s ease;animation:waPulse 2.4s ease-in-out infinite;}
     #waFloat:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 12px 32px rgba(37,211,102,.5);
-      text-decoration:none;color:#fff;}
+ text-decoration:none;color:#fff;}
     #waFloat:active{transform:translateY(0) scale(.98);}
     #waFloat svg{flex:none;}
     @keyframes waPulse{0%,100%{box-shadow:0 8px 24px rgba(37,211,102,.4),0 0 0 0 rgba(37,211,102,.5);}
@@ -319,43 +318,43 @@ export function renderWhatsAppButton() {
     }
     @media print{#waFloat{display:none;}}
   `;
-  document.head.appendChild(style);
-  document.body.appendChild(btn);
+ document.head.appendChild(style);
+ document.body.appendChild(btn);
 }
 
 /* -------------------------------------------------------------- TOASTS */
 function toastStack() {
-  let s = qs('.toast-stack');
-  if (!s) {
-    s = document.createElement('div');
-    s.className = 'toast-stack';
-    s.setAttribute('role', 'status');
-    s.setAttribute('aria-live', 'polite');
-    document.body.appendChild(s);
+ let s = qs('.toast-stack');
+ if (!s) {
+ s = document.createElement('div');
+ s.className = 'toast-stack';
+ s.setAttribute('role', 'status');
+ s.setAttribute('aria-live', 'polite');
+ document.body.appendChild(s);
   }
-  return s;
+ return s;
 }
 
 export function toast(message, type = 'success', title = '') {
-  const icons = { success: '&#10003;', error: '&#10007;', warn: '&#9888;', info: 'i' };
-  const node = document.createElement('div');
-  node.className = `toast toast--${type}`;
-  node.innerHTML = `<span aria-hidden="true">${icons[type] || 'ℹ️'}</span>
+ const icons = { success: '&#10003;', error: '&#10007;', warn: '&#9888;', info: 'i' };
+ const node = document.createElement('div');
+ node.className = `toast toast--${type}`;
+ node.innerHTML = `<span aria-hidden="true">${icons[type] || 'ℹ'}</span>
     <div><div class="toast__title">${escapeHtml(title || ({ success: 'Success', error: 'Something went wrong', warn: 'Heads up', info: 'Notice' }[type]))}</div>
     <div class="toast__msg">${escapeHtml(message)}</div></div>
     <button class="toast__close" aria-label="Dismiss notification">×</button>`;
-  const close = () => { node.classList.add('is-out'); setTimeout(() => node.remove(), 200); };
-  node.querySelector('.toast__close').addEventListener('click', close);
-  toastStack().appendChild(node);
-  setTimeout(close, 4600);
-  return node;
+ const close = () => { node.classList.add('is-out'); setTimeout(() => node.remove(), 200); };
+ node.querySelector('.toast__close').addEventListener('click', close);
+ toastStack().appendChild(node);
+ setTimeout(close, 4600);
+ return node;
 }
 
 /* --------------------------------------------------------------- MODAL */
 export function modal({ title, body, actions = [], size = '' }) {
-  const backdrop = document.createElement('div');
-  backdrop.className = 'modal-backdrop';
-  backdrop.innerHTML = `
+ const backdrop = document.createElement('div');
+ backdrop.className = 'modal-backdrop';
+ backdrop.innerHTML = `
     <div class="modal ${size}" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal__head"><h3 id="modalTitle">${escapeHtml(title)}</h3>
         <button class="modal__close" aria-label="Close dialog">×</button></div>
@@ -363,29 +362,29 @@ export function modal({ title, body, actions = [], size = '' }) {
       ${actions.length ? `<div class="modal__foot">${actions.map((a, i) =>
         `<button class="btn ${a.variant || 'btn--outline'}" data-idx="${i}">${escapeHtml(a.label)}</button>`).join('')}</div>` : ''}
     </div>`;
-  const close = () => { backdrop.remove(); document.removeEventListener('keydown', onKey); };
-  const onKey = (e) => { if (e.key === 'Escape') close(); };
-  backdrop.querySelector('.modal__close').addEventListener('click', close);
-  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
-  document.addEventListener('keydown', onKey);
-  backdrop.querySelectorAll('.modal__foot .btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const action = actions[Number(btn.dataset.idx)];
-      if (action.onClick) action.onClick(close, backdrop);
-      else close();
+ const close = () => { backdrop.remove(); document.removeEventListener('keydown', onKey); };
+ const onKey = (e) => { if (e.key === 'Escape') close(); };
+ backdrop.querySelector('.modal__close').addEventListener('click', close);
+ backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+ document.addEventListener('keydown', onKey);
+ backdrop.querySelectorAll('.modal__foot .btn').forEach((btn) => {
+ btn.addEventListener('click', () => {
+ const action = actions[Number(btn.dataset.idx)];
+ if (action.onClick) action.onClick(close, backdrop);
+ else close();
     });
   });
-  document.body.appendChild(backdrop);
-  setTimeout(() => backdrop.querySelector('.modal__foot .btn, .modal__close')?.focus(), 30);
-  return { close, root: backdrop };
+ document.body.appendChild(backdrop);
+ setTimeout(() => backdrop.querySelector('.modal__foot .btn, .modal__close')?.focus(), 30);
+ return { close, root: backdrop };
 }
 
 export function confirmDialog({ title = 'Please confirm', message, confirmLabel = 'Confirm', danger = false }) {
-  return new Promise((resolve) => {
-    modal({
-      title,
-      body: `<p>${escapeHtml(message)}</p>`,
-      actions: [
+ return new Promise((resolve) => {
+ modal({
+ title,
+ body: `<p>${escapeHtml(message)}</p>`,
+ actions: [
         { label: 'Cancel', variant: 'btn--outline', onClick: (close) => { close(); resolve(false); } },
         { label: confirmLabel, variant: danger ? 'btn--danger' : 'btn--primary', onClick: (close) => { close(); resolve(true); } }
       ]
@@ -409,34 +408,34 @@ export const skeletonGrid = (n = 8) =>
   `<div class="product-grid">${Array.from({ length: n }, () => '<div class="skeleton skeleton-card"></div>').join('')}</div>`;
 
 export function setButtonLoading(btn, loading, loadingText = 'Working…') {
-  if (!btn) return;
-  if (loading) {
-    btn.dataset.origHtml = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${escapeHtml(loadingText)}</span>`;
+ if (!btn) return;
+ if (loading) {
+ btn.dataset.origHtml = btn.innerHTML;
+ btn.disabled = true;
+ btn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${escapeHtml(loadingText)}</span>`;
   } else {
-    btn.disabled = false;
-    if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+ btn.disabled = false;
+ if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
   }
 }
 
 /* --------------------------------------------------------- PRODUCT CARD */
 export function productCard(p) {
-  const fav = store.isFavorite(p.id);
-  const img = (p.images && p.images[0]) || '';
-  return `
+ const fav = store.isFavorite(p.id);
+ const img = (p.images && p.images[0]) || '';
+ return `
   <article class="product-card">
     <div class="product-card__media">
       <a href="${page('product.html')}?id=${encodeURIComponent(p.id)}" aria-label="View ${escapeHtml(p.name)}">
         <img src="${img}" alt="${escapeHtml(p.name)} from ${escapeHtml(p.seller)}" loading="lazy" decoding="async"
-             data-label="${escapeHtml(p.name)}">
+ data-label="${escapeHtml(p.name)}">
       </a>
       <div class="product-card__tags">
         ${p.verifiedSeller || p.verified ? '<span class="badge badge--green badge--verified">Verified Farmer</span>' : ''}
         ${p.quantity <= 0 ? '<span class="badge badge--danger">Out of Stock</span>' : ''}
       </div>
       <button class="fav-btn ${fav ? 'is-active' : ''}" data-action="toggle-fav" data-id="${p.id}"
-        aria-pressed="${fav}" aria-label="${fav ? 'Remove from saved products' : 'Save product'}">${fav ? '&#9829;' : '&#9825;'}</button>
+ aria-pressed="${fav}" aria-label="${fav ? 'Remove from saved products' : 'Save product'}">${fav ? '&#9829;' : '&#9825;'}</button>
     </div>
     <div class="product-card__body">
       <h3 class="product-card__title"><a href="${page('product.html')}?id=${encodeURIComponent(p.id)}">${escapeHtml(p.name)}</a></h3>
@@ -460,28 +459,28 @@ export function productCard(p) {
 
 /* ------------------------------------------------------ IMAGE FALLBACK */
 export function placeholderImage(label = 'SokoShamba', emoji = '') {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500">
+ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500">
     <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0f5132"/><stop offset="100%" stop-color="#2f9e5f"/>
     </linearGradient></defs>
     <rect width="800" height="500" fill="url(#g)"/>
     <text x="400" y="260" font-size="28" fill="#eafaf0" font-family="system-ui,sans-serif"
-      text-anchor="middle" font-weight="600">${String(label).slice(0, 30)}</text>
+ text-anchor="middle" font-weight="600">${String(label).slice(0, 30)}</text>
   </svg>`;
-  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+ return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
 }
 
 export function installImageFallback(root = document) {
-  root.addEventListener('error', (e) => {
-    const img = e.target;
-    if (img.tagName !== 'IMG' || img.dataset.fallbackApplied) return;
-    img.dataset.fallbackApplied = '1';
-    img.src = placeholderImage(img.dataset.label || img.alt || 'SokoShamba', img.dataset.emoji || '🌿');
+ root.addEventListener('error', (e) => {
+ const img = e.target;
+ if (img.tagName !== 'IMG' || img.dataset.fallbackApplied) return;
+ img.dataset.fallbackApplied = '1';
+ img.src = placeholderImage(img.dataset.label || img.alt || 'SokoShamba', img.dataset.emoji || '');
   }, true);
 }
 
 export function getParam(key) {
-  return new URLSearchParams(location.search).get(key);
+ return new URLSearchParams(location.search).get(key);
 }
 
 /**
@@ -489,13 +488,13 @@ export function getParam(key) {
  * Page controllers must call it as `await requireAuth()`.
  */
 export async function requireAuth(redirectTo) {
-  const { auth } = await import('./auth.js');
-  await auth.ready();
-  const user = store.getUser();
-  if (!user) {
-    const target = redirectTo || (location.pathname.split('/').pop() + location.search);
-    location.href = page('login.html') + '?next=' + encodeURIComponent(target);
-    return null;
+ const { auth } = await import('./auth.js');
+ await auth.ready();
+ const user = store.getUser();
+ if (!user) {
+ const target = redirectTo || (location.pathname.split('/').pop() + location.search);
+ location.href = page('login.html') + '?next=' + encodeURIComponent(target);
+ return null;
   }
-  return user;
+ return user;
 }

@@ -39,100 +39,99 @@
 
 <script type="module" src="../js/app.js"></script>
 <script type="module">
-  import { store } from '../js/state.js';
-  import { getSupabase } from '../js/supabase-client.js';
-  import { estimateCargoWeight, getRecommendedVehicle } from '../js/pricing.js';
-  import { formatKES, formatNumber, formatDate, escapeHtml, toast, confirmDialog, getParam } from '../js/ui.js';
+ import { store } from '../js/state.js';
+ import { getSupabase } from '../js/supabase-client.js';
+ import { estimateCargoWeight, getRecommendedVehicle } from '../js/pricing.js';
+ import { formatKES, formatNumber, formatDate, escapeHtml, toast, confirmDialog, getParam } from '../js/ui.js';
 
-  const container = document.getElementById('orderContainer');
-  let currentOrder = null;
+ const container = document.getElementById('orderContainer');
+ let currentOrder = null;
 
-  async function loadOrder(silent = false) {
-    const id = getParam('id');
-    const allOrders = store.getOrders() || [];
-    let o = null;
+ async function loadOrder(silent = false) {
+ const id = getParam('id');
+ const allOrders = store.getOrders() || [];
+ let o = null;
 
     // 1. Check local store first (instant 0ms render)
-    if (id) {
-      const cleanId = String(id).trim().toLowerCase();
-      o = allOrders.find(x => x.id === id || x.reference === id || String(x.reference || '').toLowerCase() === cleanId || String(x.id || '').toLowerCase() === cleanId);
+ if (id) {
+ const cleanId = String(id).trim().toLowerCase();
+ o = allOrders.find(x => x.id === id || x.reference === id || String(x.reference || '').toLowerCase() === cleanId || String(x.id || '').toLowerCase() === cleanId);
     }
 
     // 2. Query Supabase in background with 2s timeout
-    try {
-      const sb = await getSupabase();
-      if (sb && id) {
-        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-        const query = isUuid ? sb.from('orders').select('*').eq('id', id) : sb.from('orders').select('*').eq('reference', id);
-        const res = await Promise.race([
-          query.maybeSingle(),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 2000))
+ try {
+ const sb = await getSupabase();
+ if (sb && id) {
+ const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+ const query = isUuid ? sb.from('orders').select('*').eq('id', id) : sb.from('orders').select('*').eq('reference', id);
+ const res = await Promise.race([
+ query.maybeSingle(),
+ new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 2000))
         ]);
-        if (res && !res.error && res.data) {
-          o = { ...(o || {}), ...res.data };
-          if (!o.items && res.data.items) o.items = res.data.items;
-          store.updateOrder(o.reference || o.id, o);
+ if (res && !res.error && res.data) {
+ o = { ...(o || {}), ...res.data };
+ if (!o.items && res.data.items) o.items = res.data.items;
+ store.updateOrder(o.reference || o.id, o);
         }
       }
     } catch (err) {
-      console.warn('[loadOrder] sync note:', err);
+ console.warn('[loadOrder] sync note:', err);
     }
 
-    if (!o && allOrders.length > 0) {
-      o = allOrders[0];
+ if (!o && allOrders.length > 0) {
+ o = allOrders[0];
     }
 
-    if (!o) {
-      container.innerHTML = `
+ if (!o) {
+ container.innerHTML = `
         <div class="card card--pad text-center" style="padding:48px 24px">
-          <div style="font-size:3rem" aria-hidden="true">📦</div>
+          <div style="font-size:3rem" aria-hidden="true"></div>
           <h2>Order Not Found</h2>
           <p class="muted small mt-2">We could not locate order <strong>${escapeHtml(id || '')}</strong>.</p>
           <div class="mt-4"><a class="btn btn--primary" href="orders.html">Back to Orders</a></div>
         </div>`;
-      return;
+ return;
     }
 
-    currentOrder = o;
-    renderOrder(o);
+ currentOrder = o;
+ renderOrder(o);
   }
 
-  function renderOrder(o) {
-    const crumb = document.getElementById('crumbId');
-    if (crumb) crumb.textContent = o.reference || o.id;
+ function renderOrder(o) {
+ const crumb = document.getElementById('crumbId');
+ if (crumb) crumb.textContent = o.reference || o.id;
 
-    const isDelivered = o.status === 'Confirmed by Buyer' || o.status === 'Delivered';
-    const isOutForDelivery = o.status === 'Out for Delivery' || o.status === 'Rider Assigned';
+ const isDelivered = o.status === 'Confirmed by Buyer' || o.status === 'Delivered';
+ const isOutForDelivery = o.status === 'Out for Delivery' || o.status === 'Rider Assigned';
 
-    const items = o.items || [{ name: 'Fresh Farm Produce', price: Number(o.subtotal || 313), qty: 1, unit: 'bag' }];
-    const subtotal = Number(o.subtotal !== undefined ? o.subtotal : items.reduce((s, i) => s + (Number(i.price) * Number(i.qty)), 0));
-    const serviceFee = Number(o.buyer_service_fee !== undefined ? o.buyer_service_fee : (o.buyerServiceFee !== undefined ? o.buyerServiceFee : 70));
-    const deliveryFee = Number(o.delivery_fee !== undefined ? o.delivery_fee : (o.deliveryFee !== undefined ? o.deliveryFee : (o.delivery || 0)));
-    const total = Number(o.total !== undefined ? o.total : (subtotal + serviceFee + deliveryFee));
+ const items = o.items || [{ name: 'Fresh Farm Produce', price: Number(o.subtotal || 313), qty: 1, unit: 'bag' }];
+ const subtotal = Number(o.subtotal !== undefined ? o.subtotal : items.reduce((s, i) => s + (Number(i.price) * Number(i.qty)), 0));
+ const serviceFee = Number(o.buyer_service_fee !== undefined ? o.buyer_service_fee : (o.buyerServiceFee !== undefined ? o.buyerServiceFee : 70));
+ const deliveryFee = Number(o.delivery_fee !== undefined ? o.delivery_fee : (o.deliveryFee !== undefined ? o.deliveryFee : (o.delivery || 0)));
+ const total = Number(o.total !== undefined ? o.total : (subtotal + serviceFee + deliveryFee));
 
-    const totalWeightKg = estimateCargoWeight(items);
-    const recVehicle = getRecommendedVehicle(totalWeightKg);
+ const totalWeightKg = estimateCargoWeight(items);
+ const recVehicle = getRecommendedVehicle(totalWeightKg);
 
-    const pickupLocation = items[0]?.county || o.address?.county || 'Uasin Gishu';
-    const dropoffLocation = (o.address?.town ? o.address.town + ', ' : '') + (o.address?.line ? o.address.line + ', ' : '') + (o.address?.county || 'Kenya');
-    const buyerName = o.buyerName || o.address?.name || 'Customer';
-    const buyerPhone = o.buyerPhone || o.address?.phone || '+254 740 793 959';
+ const pickupLocation = items[0]?.county || o.address?.county || 'Uasin Gishu';
+ const dropoffLocation = (o.address?.town ? o.address.town + ', ' : '') + (o.address?.line ? o.address.line + ', ' : '') + (o.address?.county || 'Kenya');
+ const buyerName = o.buyerName || o.address?.name || 'Customer';
+ const buyerPhone = o.buyerPhone || o.address?.phone || '+254 740 793 959';
 
-    const orderTicketRef = o.reference || o.id;
+ const orderTicketRef = o.reference || o.id;
 
-    container.innerHTML = `
+ container.innerHTML = `
       <div class="flex items-center justify-between wrap gap-3 mb-4">
         <div>
           <h1 style="font-size:var(--fs-xl);margin-bottom:4px">Order #${escapeHtml(orderTicketRef)}</h1>
-          <p class="muted small" style="margin:0">
-            Placed ${formatDate(o.created_at || o.date || new Date())} · Paid via <strong>${escapeHtml(o.paymentMethod || o.payment_method || 'Paystack Live / Lipa na M-Pesa')}</strong>
+          <p class="muted small" style="margin:0"> Placed ${formatDate(o.created_at || o.date || new Date())} · Paid via <strong>${escapeHtml(o.paymentMethod || o.payment_method || 'Paystack Live / Lipa na M-Pesa')}</strong>
           </p>
         </div>
         <div class="flex gap-2 wrap items-center">
           <span class="badge ${isDelivered ? 'badge--green' : isOutForDelivery ? 'badge--info' : 'badge--green'}" style="font-size:12px;padding:6px 14px;font-weight:700">
-            ${isDelivered ? '✅ Delivered' : isOutForDelivery ? '🚚 In Transit' : '🟢 Order Active &amp; Paid'}
+            ${isDelivered ? ' Delivered' : isOutForDelivery ? ' In Transit' : ' Order Active &amp; Paid'}
           </span>
-          <span class="badge badge--green" style="font-size:12px;padding:6px 14px">✅ Escrow Secured</span>
+          <span class="badge badge--green" style="font-size:12px;padding:6px 14px"> Escrow Secured</span>
         </div>
       </div>
 
@@ -140,13 +139,13 @@
       <section class="card card--pad mb-5" style="border:1.5px solid var(--green-600);background:#f0fdf4">
         <div class="flex justify-between items-center wrap gap-2">
           <div style="display:flex;align-items:center;gap:12px">
-            <span style="font-size:2rem" aria-hidden="true">🌱</span>
+            <span style="font-size:2rem" aria-hidden="true"></span>
             <div>
               <strong style="color:var(--green-950);font-size:var(--fs-md)">SokoShamba Verified Farm Origin</strong><br>
               <span class="small muted">Produce Sourced From: <strong>${escapeHtml(pickupLocation)} Farm Depot</strong> · Quality Inspected &amp; Dispatched by SokoShamba Logistics Operations</span>
             </div>
           </div>
-          <span class="badge badge--green">🛡️ 100% Escrow Protected</span>
+          <span class="badge badge--green"> 100% Escrow Protected</span>
         </div>
       </section>
 
@@ -156,16 +155,16 @@
           <!-- STREAMLINED ORDER STATUS & DELIVERY TRACKING CARD -->
           <section class="card card--pad" style="border:2px solid var(--green-600);background:#fff;box-shadow:0 4px 12px rgba(15,81,50,0.06)">
             <div class="flex justify-between items-center mb-3 pb-2" style="border-bottom:1px solid #e2e8f0">
-              <h2 style="font-size:var(--fs-md);margin:0;color:#0f5132">🚚 Delivery &amp; Fulfillment Tracking</h2>
+              <h2 style="font-size:var(--fs-md);margin:0;color:#0f5132"> Delivery &amp; Fulfillment Tracking</h2>
               <span class="badge ${isDelivered ? 'badge--green' : isOutForDelivery ? 'badge--info' : 'badge--green'}" style="font-size:12px;font-weight:700;padding:6px 12px">
-                ${isDelivered ? '✅ Order Delivered' : isOutForDelivery ? '🚚 In Transit (Dispatched)' : '🟢 Order Active &amp; In Progress'}
+                ${isDelivered ? ' Order Delivered' : isOutForDelivery ? ' In Transit (Dispatched)' : ' Order Active &amp; In Progress'}
               </span>
             </div>
 
             <!-- LIVE STATUS HERO BANNER -->
             <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:18px;margin-bottom:18px">
               <div style="display:flex;align-items:flex-start;gap:14px">
-                <span style="font-size:2.4rem" aria-hidden="true">${isDelivered ? '🌾' : isOutForDelivery ? '🚚' : '📦'}</span>
+                <span style="font-size:2.4rem" aria-hidden="true">${isDelivered ? '' : isOutForDelivery ? '' : ''}</span>
                 <div>
                   <strong style="color:#0f5132;font-size:16px">
                     ${isDelivered
@@ -187,12 +186,12 @@
 
             <!-- OPERATIONS & HELPDESK REASSURANCE -->
             <div class="alert alert--info" style="background:#f8fafc;border-color:#cbd5e1;color:#334155;margin-bottom:0">
-              <span style="font-size:1.4rem">🛡️</span>
+              <span style="font-size:1.4rem"></span>
               <div class="small">
                 <strong>SokoShamba Escrow Protection:</strong> Your payment is secured in escrow. Our operations team coordinates with the farmer and driver directly. Need assistance or delivery updates?
                 <div class="mt-2 flex gap-2 wrap">
-                  <a class="btn btn--outline btn--sm" href="tel:+254740793959" style="font-weight:700">📞 Call Operations (+254 740 793 959)</a>
-                  <a class="btn btn--primary btn--sm" href="https://wa.me/254740793959?text=Hi%20SokoShamba%20Operations!%20Checking%20on%20my%20order%20${encodeURIComponent(orderTicketRef)}" target="_blank" rel="noopener" style="background:#25D366;border-color:#25D366">💬 WhatsApp Support</a>
+                  <a class="btn btn--outline btn--sm" href="tel:+254740793959" style="font-weight:700"> Call Operations (+254 740 793 959)</a>
+                  <a class="btn btn--primary btn--sm" href="https://wa.me/254740793959?text=Hi%20SokoShamba%20Operations!%20Checking%20on%20my%20order%20${encodeURIComponent(orderTicketRef)}" target="_blank" rel="noopener" style="background:#25D366;border-color:#25D366"> WhatsApp Support</a>
                 </div>
               </div>
             </div>
@@ -235,10 +234,9 @@
             <div class="summary__row"><span>SokoShamba Service Fee</span><strong>${formatKES(serviceFee)}</strong></div>
             <div class="summary__row"><span>Delivery Fare</span><strong>${formatKES(deliveryFee)}</strong></div>
             <div class="summary__row total"><span>Total Paid</span><strong style="color:#0f5132">${formatKES(total)}</strong></div>
-            <p class="small muted mt-3">🔒 100% Escrow Protected by SokoShamba</p>
+            <p class="small muted mt-3"> 100% Escrow Protected by SokoShamba</p>
             <div class="mt-3">
-              <a class="btn btn--outline btn--sm btn--block" id="btnShareWhatsAppReceipt" href="https://wa.me/?text=${encodeURIComponent(`🌾 *SokoShamba Order Receipt* 🌾\n*Order Ref:* ${orderTicketRef}\n*Total Paid:* ${formatKES(total)} (Paid via ${o.paymentMethod || 'Paystack Live'})\n*Delivery Location:* ${dropoffLocation}\n*Platform:* SokoShamba by VirrTech\n*Support:* +254 740 793 959`)}" target="_blank" rel="noopener" style="color:var(--green-800);border-color:var(--green-600);font-weight:600">
-                📲 Share Receipt via WhatsApp
+              <a class="btn btn--outline btn--sm btn--block" id="btnShareWhatsAppReceipt" href="https://wa.me/?text=${encodeURIComponent(` *SokoShamba Order Receipt* \n*Order Ref:* ${orderTicketRef}\n*Total Paid:* ${formatKES(total)} (Paid via ${o.paymentMethod || 'Paystack Live'})\n*Delivery Location:* ${dropoffLocation}\n*Platform:* SokoShamba by VirrTech\n*Support:* +254 740 793 959`)}" target="_blank" rel="noopener" style="color:var(--green-800);border-color:var(--green-600);font-weight:600"> Share Receipt via WhatsApp
               </a>
             </div>
           </section>
@@ -248,10 +246,10 @@
             <h2 style="font-size:var(--fs-md)" class="mb-2">Delivery Destination</h2>
             <p class="small">
               <strong>${escapeHtml(buyerName)}</strong><br>
-              📞 ${escapeHtml(buyerPhone)}<br>
-              📍 ${escapeHtml(dropoffLocation)}
+               ${escapeHtml(buyerPhone)}<br>
+               ${escapeHtml(dropoffLocation)}
             </p>
-            <p class="small muted mt-2">Method: <strong>🚚 SokoShamba Managed Delivery</strong></p>
+            <p class="small muted mt-2">Method: <strong> SokoShamba Managed Delivery</strong></p>
           </section>
 
           <a class="btn btn--outline" href="orders.html">← Back to Orders</a>
@@ -260,19 +258,19 @@
   }
 
   // Real-Time Supabase Sync & Auto-polling for Live Multi-device Sync
-  function initLiveSync() {
-    const id = getParam('id');
-    if (!id) return;
+ function initLiveSync() {
+ const id = getParam('id');
+ if (!id) return;
 
     // 1. Supabase Realtime WebSocket channel
-    getSupabase().then(sb => {
-      if (sb) {
-        sb.channel('realtime-orders-' + id)
+ getSupabase().then(sb => {
+ if (sb) {
+ sb.channel('realtime-orders-' + id)
           .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
-            const row = payload.new;
-            if (row && (row.reference === id || row.id === id || (currentOrder && (row.reference === currentOrder.reference || row.id === currentOrder.id)))) {
-              store.updateOrder(row.reference || row.id, row);
-              loadOrder(true);
+ const row = payload.new;
+ if (row && (row.reference === id || row.id === id || (currentOrder && (row.reference === currentOrder.reference || row.id === currentOrder.id)))) {
+ store.updateOrder(row.reference || row.id, row);
+ loadOrder(true);
             }
           })
           .subscribe();
@@ -280,25 +278,25 @@
     }).catch(() => {});
 
     // 2. 3-Second Silent Auto-Poll Fallback (ensures live sync across all mobile browsers)
-    if (!window._orderSyncInterval) {
-      window._orderSyncInterval = setInterval(() => {
-        loadOrder(true);
+ if (!window._orderSyncInterval) {
+ window._orderSyncInterval = setInterval(() => {
+ loadOrder(true);
       }, 3000);
     }
   }
 
-  store.subscribe((event) => {
-    if (event === 'orders' || event === 'delivery-jobs') {
-      loadOrder(true);
+ store.subscribe((event) => {
+ if (event === 'orders' || event === 'delivery-jobs') {
+ loadOrder(true);
     }
   });
 
-  window.addEventListener('storage', () => {
-    loadOrder(true);
+ window.addEventListener('storage', () => {
+ loadOrder(true);
   });
 
-  loadOrder().then(() => {
-    initLiveSync();
+ loadOrder().then(() => {
+ initLiveSync();
   });
 </script>
 </body>
