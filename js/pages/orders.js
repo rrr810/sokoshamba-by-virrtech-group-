@@ -120,7 +120,7 @@ if (listEl) {
               <span>${escapeHtml(o.address?.town ? o.address.town + ', ' : '')}${escapeHtml(o.address?.county || 'Kenya')}</span>
             </div>
             <div>
-              <span class="muted">‍ Linked Farmer (Origin):</span><br>
+              <span class="muted"> Linked Farmer (Origin):</span><br>
               <strong>${escapeHtml(fName)}</strong><br>
               <span> ${escapeHtml(fDepot)}</span>
             </div>

@@ -288,7 +288,7 @@ async function show(tab) {
  <!-- ADMIN 1-CLICK PROGRESSION CONTROLS -->
  <div class="flex justify-between items-center wrap gap-2 pt-2"style="border-top:1px solid #f1f5f9">
  <div class="small muted">
- 3-Day Escrow Settlement Status: ${o.payout_status === 'paid' ? '<strong style="color:#16a34a">Disbursed to Farmer</strong>' : '<strong style="color:#b45309">⏳ Held in SokoShamba Escrow</strong>'}
+ 3-Day Escrow Settlement Status: ${o.payout_status === 'paid' ? '<strong style="color:#16a34a">Disbursed to Farmer</strong>' : '<strong style="color:#b45309"> Held in SokoShamba Escrow</strong>'}
  </div>
  <div class="flex gap-2 wrap">
  ${!isDelivered ? `
@@ -1177,7 +1177,7 @@ Helpline: virrtech@gmail.com · +254 740 793 959`;
  <td>${formatKES(o.delivery_fee || o.deliveryFee || 0)}</td>
  <td><strong style="color:#0f5132">${formatKES(o.total || fin.total)}</strong></td>
  <td><strong style="color:var(--green-800)">${formatKES(o.farmer_net_payout || o.farmerNetPayout || fin.farmerNetPayout)}</strong></td>
- <td><span class="badge ${o.payout_status === 'paid' ? 'badge--green' : 'badge--warn'}">${o.payout_status === 'paid' ? 'Paid' : '⏳ Pending'}</span></td>
+ <td><span class="badge ${o.payout_status === 'paid' ? 'badge--green' : 'badge--warn'}">${o.payout_status === 'paid' ? 'Paid' : ' Pending'}</span></td>
  <td><a class="btn btn--outline btn--sm"href="order-details.html?id=${encodeURIComponent(o.reference || o.id)}">Open</a></td>
  </tr>`;
  }).join('');

@@ -72,7 +72,7 @@ export const CROP_PROFILES = {
   maize: {
     id: 'maize',
     name: 'Maize (Hybrid Grain & Green)',
-    emoji: '🌽',
+    emoji: '',
     category: 'cereals',
     difficulty: 2,
     cycleDays: 150,
@@ -112,7 +112,7 @@ export const CROP_PROFILES = {
       pests: 'Fall Armyworm (Scout early, apply Emamectin Benzoate/Coragen at whorl stage), Stalk Borer, African Armyworm.',
       diseases: 'Maize Lethal Necrosis Disease (MLND - rotate with legumes, control vectors), Northern Corn Leaf Blight, Gray Leaf Spot, Head Smut.',
       weeds: 'Keep field strictly weed-free during first 6 weeks. Use pre-emergence herbicide (e.g. Atrazine) or manual weeding at week 2–3 and week 6.',
-      stages: 'Emergence (7–10 days) ➔ Knee-high (30 days) ➔ Tasselling/Silking (70–85 days) ➔ Grain filling (90–120 days) ➔ Physiological Maturity & Drying (140–160 days).',
+      stages: 'Emergence (7–10 days)  Knee-high (30 days)  Tasselling/Silking (70–85 days)  Grain filling (90–120 days)  Physiological Maturity & Drying (140–160 days).',
       harvesting: 'Harvest when stalks turn golden brown and moisture is below 20%. Shell and dry immediately on clean tarpaulins to 13.5% moisture content to prevent aflatoxin. Store in hermetic PICS bags.'
     },
     why: 'Staple grain with guaranteed nationwide liquidity and high household food security value.',
@@ -122,7 +122,7 @@ export const CROP_PROFILES = {
   beans: {
     id: 'beans',
     name: 'Beans (Rosecoco / Mwitemania / GLP 2)',
-    emoji: '🫘',
+    emoji: '',
     category: 'cereals',
     difficulty: 1,
     cycleDays: 90,
@@ -160,7 +160,7 @@ export const CROP_PROFILES = {
       pests: 'Bean Fly (causes stem swelling/wilting in young seedlings - dress seed with Cruiser or spray Imidacloprid early), Aphids, Pod Borers, Whiteflies.',
       diseases: 'Angular Leaf Spot, Bean Rust, Anthracnose, Halo Blight (use certified disease-free seeds and preventive copper sprays).',
       weeds: 'Perform 1st shallow weeding 2 weeks after emergence and 2nd weeding before flowering. Avoid weeding when plants are wet to prevent spreading Anthracnose.',
-      stages: 'Emergence (5–8 days) ➔ Vegetative (20 days) ➔ Flowering (35–45 days) ➔ Pod Fill (50–70 days) ➔ Maturity & Drying (80–90 days).',
+      stages: 'Emergence (5–8 days)  Vegetative (20 days)  Flowering (35–45 days)  Pod Fill (50–70 days)  Maturity & Drying (80–90 days).',
       harvesting: 'Harvest when 90% of pods turn yellow-brown. Hand-pull early in the morning to prevent pod shattering. Thresh on canvas and dry to 12% moisture. Treat with Actellic Super dust before bagging.'
     },
     why: 'Short 90-day cash turnover, fixes atmospheric nitrogen into the soil, and commands premium market prices.',
@@ -170,7 +170,7 @@ export const CROP_PROFILES = {
   potato: {
     id: 'potato',
     name: 'Irish Potatoes (Shangi / Unica / Dutch Robjin)',
-    emoji: '🥔',
+    emoji: '',
     category: 'vegetables',
     difficulty: 3,
     cycleDays: 100,
@@ -208,7 +208,7 @@ export const CROP_PROFILES = {
       pests: 'Potato Tuber Moth (earthing up prevents moth larvae reaching tubers), Aphids (vectors of leafroll virus), Cutworms.',
       diseases: 'Late Blight (Phytophthora infestans - major disease; apply preventive Mancozeb weekly during cool damp weather, switch to systemic Ridomil upon symptoms), Bacterial Wilt (Ralstonia - strictly use certified seed & rotate with maize/brassicas).',
       weeds: '1st Weeding & Earthing-up at 3 weeks; 2nd Earthing-up at 6 weeks to build high ridges covering tubers from sunlight and greening.',
-      stages: 'Sprout emergence (10–14 days) ➔ Vegetative (30 days) ➔ Tuber initiation (40–50 days) ➔ Tuber bulking (60–85 days) ➔ Canopy senescence & Skin setting (90–105 days).',
+      stages: 'Sprout emergence (10–14 days)  Vegetative (30 days)  Tuber initiation (40–50 days)  Tuber bulking (60–85 days)  Canopy senescence & Skin setting (90–105 days).',
       harvesting: 'Dehaulm (cut foliage) 10–14 days before harvest to harden the tuber skins. Dig carefully with flat forks to avoid bruising. Cure in dark, well-ventilated sheds for 7–10 days before marketing.'
     },
     why: 'Rapid cash crop with massive urban demand for chips, crisps, and fresh consumption.',
@@ -218,7 +218,7 @@ export const CROP_PROFILES = {
   tomato: {
     id: 'tomato',
     name: 'Tomatoes (Anna F1 / Kilele F1 / Terminator)',
-    emoji: '🍅',
+    emoji: '',
     category: 'vegetables',
     difficulty: 4,
     cycleDays: 115,
@@ -256,7 +256,7 @@ export const CROP_PROFILES = {
       pests: 'Tuta absoluta (Tomato Leafminer - monitor pheromone traps, spray Coragen/Belt), Red Spider Mites, Thrips, Whiteflies, Root-knot Nematodes.',
       diseases: 'Early & Late Blight, Bacterial Wilt (Ralstonia), Fusarium Wilt, Tomato Yellow Leaf Curl Virus (TYLCV), Blossom End Rot (Calcium deficiency).',
       weeds: 'Keep beds clean by mulching with dry grass or polythene mulch. Hand-weed carefully around shallow roots.',
-      stages: 'Nursery (25 days) ➔ Vegetative (30 days post-transplant) ➔ Flowering & Staking (45 days) ➔ Fruit development (60–90 days) ➔ Harvesting period (95–130 days).',
+      stages: 'Nursery (25 days)  Vegetative (30 days post-transplant)  Flowering & Staking (45 days)  Fruit development (60–90 days)  Harvesting period (95–130 days).',
       harvesting: 'Harvest at breaker or pink stage for distant markets; red ripe for local processing. Pick weekly for 6–8 weeks. Pack in plastic crates rather than wooden boxes to prevent fruit crushing.'
     },
     why: 'Highest gross profit potential per acre in Kenyan commercial horticulture.',
@@ -266,7 +266,7 @@ export const CROP_PROFILES = {
   sukuma: {
     id: 'sukuma',
     name: 'Sukuma Wiki & Cabbages (Queen F1 / Gloria F1)',
-    emoji: '🥬',
+    emoji: '',
     category: 'vegetables',
     difficulty: 1,
     cycleDays: 65,
@@ -304,7 +304,7 @@ export const CROP_PROFILES = {
       pests: 'Diamondback Moth (DBM - major cabbage pest), Aphids (cabbage aphids), Cutworms, Bagrada bugs.',
       diseases: 'Black Rot (Xanthomonas - seed treatment & rotation essential), Clubroot, Downy Mildew.',
       weeds: 'Weed at week 2 and week 5. Shallow cultivation to avoid root pruning.',
-      stages: 'Nursery (28 days) ➔ Transplanting ➔ Leaf canopy expansion (30 days) ➔ Continuous leaf picking (from day 50 to day 180).',
+      stages: 'Nursery (28 days)  Transplanting  Leaf canopy expansion (30 days)  Continuous leaf picking (from day 50 to day 180).',
       harvesting: 'Harvest mature lower leaves weekly (3–4 leaves per plant). Tie into uniform 1kg bunches and keep in shade. Cabbages harvested when heads are firm.'
     },
     why: 'Fastest weekly cash flow for beginners with continuous harvest over 4–6 months.',
@@ -314,7 +314,7 @@ export const CROP_PROFILES = {
   onion: {
     id: 'onion',
     name: 'Bulb Onions (Red Creole / Bombay Red / Red Pinoy)',
-    emoji: '🧅',
+    emoji: '',
     category: 'vegetables',
     difficulty: 3,
     cycleDays: 140,
@@ -352,7 +352,7 @@ export const CROP_PROFILES = {
       pests: 'Onion Thrips (Thrips tabaci - major pest causing silvery leaf streaks; spray Radiant/Belt), Leafminers.',
       diseases: 'Purple Blotch (Alternaria porri), Downy Mildew, Neck Rot (Botrytis).',
       weeds: 'Onions have narrow upright foliage that cannot compete with weeds. Keep beds 100% weed-free through hand-weeding or selective pre-emergence herbicides.',
-      stages: 'Nursery (45 days) ➔ Transplanting & Rooting (20 days) ➔ Vegetative (30 days) ➔ Bulbing (35 days) ➔ Neck softening & Maturation (20 days).',
+      stages: 'Nursery (45 days)  Transplanting & Rooting (20 days)  Vegetative (30 days)  Bulbing (35 days)  Neck softening & Maturation (20 days).',
       harvesting: 'Harvest when 70–80% of tops/necks collapse and dry. Pull bulbs and cure under ventilated shade or field windrows for 14–21 days until outer skins are paper-dry and neck is sealed. Grade and store in net bags for up to 4–6 months.'
     },
     why: 'Long storage capability allows farmers to withhold stock and sell during high-price market windows.',
@@ -362,7 +362,7 @@ export const CROP_PROFILES = {
   avocado: {
     id: 'avocado',
     name: 'Hass Avocado (Export Grade Grafted)',
-    emoji: '🥑',
+    emoji: '',
     category: 'fruits',
     difficulty: 2,
     cycleDays: 1095, // 3 years to commercial fruiting
@@ -400,7 +400,7 @@ export const CROP_PROFILES = {
       pests: 'Fruit Fly (Bactrocera dorsalis - use protein bait traps & ME pheromone lures), False Codling Moth (FCM), Thrips, Scales.',
       diseases: 'Phytophthora Root Rot (ensure zero waterlogging, apply Fosetyl-Al drench), Anthracnose, Cercospora Spot.',
       weeds: 'Keep tree basin clean by hand-slashing and mulching. Intercrop with beans or vegetables during the first 3 years.',
-      stages: 'Planting ➔ Vegetative canopy development (Years 1–2) ➔ First flowering (Month 24) ➔ Commercial harvest (Year 3+) ➔ Peak production (Years 6–25+).',
+      stages: 'Planting  Vegetative canopy development (Years 1–2)  First flowering (Month 24)  Commercial harvest (Year 3+)  Peak production (Years 6–25+).',
       harvesting: 'Harvest when fruit reaches minimum dry matter content (21–23%) and skin turns from bright green to matte dark green. Clip fruit with 0.5cm stalk intact. Pack in refrigerated export crates.'
     },
     why: 'Multi-decade asset yielding high foreign exchange export returns and strong domestic demand.',
@@ -637,7 +637,7 @@ export function buildActionPlan(rec, ctx) {
   const plan = [];
 
   plan.push({
-    icon: '💰',
+    icon: '',
     title: 'Sort your money first',
     body: `You need about KES ${rec.costing.total.toLocaleString('en-KE')} for ${ctx.landSize || 1} acre(s). ` +
       (ctx.budget && ctx.budget < rec.costing.total
@@ -646,19 +646,19 @@ export function buildActionPlan(rec, ctx) {
   });
 
   plan.push({
-    icon: '🧪',
+    icon: '',
     title: 'Test your soil',
     body: 'A soil test costs KES 1,500-3,500 and tells you exactly what fertilizer you need. Most Kenyan soils are acidic (below pH 5.5) which locks up applied fertilizer.'
   });
 
   plan.push({
-    icon: '🛒',
+    icon: '',
     title: 'Buy certified inputs 2-3 days early',
     body: `Purchase certified seed and planting fertilizer 2-3 days before planting day to avoid last-minute price spikes or stockouts.`
   });
 
   plan.push({
-    icon: '🤝',
+    icon: '',
     title: 'Confirm your buyer & logistics',
     body: 'Line up your buyers and transport arrangements in advance before peak harvest season.'
   });

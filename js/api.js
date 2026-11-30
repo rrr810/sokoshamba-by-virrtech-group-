@@ -56,7 +56,7 @@ function mapProduct(row) {
     delivery: row.delivery_option || '',
     contactPreference: row.contact_preference || '',
     availability: Number(row.quantity) > 0 ? 'In Stock' : 'Out of Stock',
-    emoji: row.emoji || '🌾',
+    emoji: row.emoji || '',
     createdAt: (row.created_at || '').slice(0, 10),
     images: imgs.length ? imgs : [''],
     rating: 5,
@@ -107,7 +107,7 @@ function mapService(row) {
     price: Number(row.price), unit: row.unit,
     county: row.county || '', location: row.location || '',
     rating: Number(row.rating || 0),
-    emoji: row.emoji || '🧰'
+    emoji: row.emoji || ''
   };
 }
 
@@ -826,7 +826,7 @@ export const services = {
       const user = store.getUser();
       const svc = { id: 'svc-' + Date.now(), ...payload,
         provider: user?.fullName || 'Demo Provider', providerId: user?.id || 'demo',
-        rating: 0, verified: !!user?.verified, emoji: payload.emoji || '🧰' };
+        rating: 0, verified: !!user?.verified, emoji: payload.emoji || '' };
       store.addService(svc);
       return ok(svc);
     }
@@ -837,7 +837,7 @@ export const services = {
       provider_id: user.id, type: payload.type, name: payload.name,
       description: payload.description, price: Number(payload.price),
       unit: payload.unit, county: payload.county, location: payload.location,
-      emoji: payload.emoji || '🧰'
+      emoji: payload.emoji || ''
     };
     const { data, error } = await sb.from('services').insert(row).select(SERVICE_SELECT).single();
     if (error) return fail(error.message);
@@ -1339,11 +1339,11 @@ export function whatsappLink(phone, message) {
 }
 
 export const orderMessages = {
-  paymentReceived: (o) => `✅ *SokoShamba* – Payment received for order *${o.reference || o.id}*.`,
-  riderAssigned: (o, r) => `🚛 *SokoShamba* – Rider ${r.fullName} (${r.phone}) assigned to *${o.reference || o.id}*.`,
-  pickedUp: (o) => `📦 *SokoShamba* – Order *${o.reference || o.id}* picked up and on the way!`,
-  delivered: (o) => `🎯 *SokoShamba* – Order *${o.reference || o.id}* delivered. Please confirm in the app.`,
-  confirmed: (o) => `✅ *SokoShamba* – Buyer confirmed *${o.reference || o.id}*. Payout within 24 hours.`
+  paymentReceived: (o) => ` *SokoShamba* – Payment received for order *${o.reference || o.id}*.`,
+  riderAssigned: (o, r) => ` *SokoShamba* – Rider ${r.fullName} (${r.phone}) assigned to *${o.reference || o.id}*.`,
+  pickedUp: (o) => ` *SokoShamba* – Order *${o.reference || o.id}* picked up and on the way!`,
+  delivered: (o) => ` *SokoShamba* – Order *${o.reference || o.id}* delivered. Please confirm in the app.`,
+  confirmed: (o) => ` *SokoShamba* – Buyer confirmed *${o.reference || o.id}*. Payout within 24 hours.`
 };
 
 /* ==================================================== REVIEWS API */

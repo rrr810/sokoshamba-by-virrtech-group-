@@ -50,11 +50,11 @@
     <div class="cart-layout">
       <div>
         <div class="card" style="overflow:hidden">
-          <img src="${img}" alt="${escapeHtml(p.name)}" style="width:100%;height:380px;object-fit:cover" data-emoji="${p.emoji || '🌾'}" data-label="${escapeHtml(p.name)}">
+          <img src="${img}" alt="${escapeHtml(p.name)}" style="width:100%;height:380px;object-fit:cover" data-emoji="${p.emoji || ''}" data-label="${escapeHtml(p.name)}">
           <div class="card--pad">
             <div class="flex justify-between items-center wrap gap-2 mb-2">
               <span class="badge badge--light" style="text-transform:capitalize">${escapeHtml(p.category || 'Produce')}</span>
-              ${p.verifiedSeller ? '<span class="badge badge--green">✅ Verified Farmer</span>' : ''}
+              ${p.verifiedSeller ? '<span class="badge badge--green"> Verified Farmer</span>' : ''}
             </div>
             <h1 style="font-size:var(--fs-xl)">${escapeHtml(p.name)}</h1>
             <p class="price mt-2" style="font-size:1.6rem;color:var(--green-800)">
@@ -64,7 +64,7 @@
 
             <div class="grid-2 gap-4 mt-6 pt-4" style="border-top:1px solid var(--border-light)">
               <div><span class="small muted">Available Quantity:</span><br><strong>${formatNumber(p.quantity)} ${escapeHtml(p.unit)}</strong></div>
-              <div><span class="small muted">Origin:</span><br><strong>📍 ${escapeHtml(p.location || '')}, ${escapeHtml(p.county || '')}</strong></div>
+              <div><span class="small muted">Origin:</span><br><strong> ${escapeHtml(p.location || '')}, ${escapeHtml(p.county || '')}</strong></div>
               <div><span class="small muted">Minimum Order:</span><br><strong>${p.minOrder || 1} ${escapeHtml(p.unit)}</strong></div>
               <div><span class="small muted">Harvest / Stock Date:</span><br><strong>${p.createdAt || 'Current Season'}</strong></div>
             </div>
@@ -86,15 +86,15 @@
           </div>
 
           <div class="grid gap-2">
-            <button class="btn btn--primary btn--block btn--lg" id="buyNowBtn">⚡ Buy Now</button>
-            <button class="btn btn--outline btn--block" id="addToCartBtn">🛒 Add to Cart</button>
+            <button class="btn btn--primary btn--block btn--lg" id="buyNowBtn"> Buy Now</button>
+            <button class="btn btn--outline btn--block" id="addToCartBtn"> Add to Cart</button>
           </div>
-          <p class="small muted text-center mt-3">🔒 Escrow Protection · M-Pesa &amp; Card</p>
+          <p class="small muted text-center mt-3"> Escrow Protection · M-Pesa &amp; Card</p>
         </section>
 
         <section class="card card--pad">
-          <h2 style="font-size:var(--fs-md)" class="mb-2">🧑‍🌾 Seller Information</h2>
-          <p><strong>${escapeHtml(p.seller)}</strong><br><span class="small muted">📍 ${escapeHtml(p.county)} · Rating: ★ 4.8</span></p>
+          <h2 style="font-size:var(--fs-md)" class="mb-2"> Seller Information</h2>
+          <p><strong>${escapeHtml(p.seller)}</strong><br><span class="small muted"> ${escapeHtml(p.county)} · Rating:  4.8</span></p>
           <div class="mt-3">
             <a class="btn btn--outline btn--sm btn--block" href="/pages/seller-profile?id=${encodeURIComponent(p.sellerId || '')}">View Farmer Profile</a>
           </div>

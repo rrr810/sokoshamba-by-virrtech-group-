@@ -21,7 +21,7 @@ qsa('[data-toggle-password]').forEach((btn) => {
     if (!input) return;
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    btn.textContent = show ? '🙈' : '👁';
+    btn.textContent = show ? '' : '';
     btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
   });
 });
@@ -29,7 +29,7 @@ qsa('[data-toggle-password]').forEach((btn) => {
 function alertBox(type, html) {
   const box = qs('#formAlert');
   if (!box) return;
-  box.innerHTML = `<div class="alert alert--${type}"><span aria-hidden="true">${type === 'error' ? '⛔' : '✅'}</span><div>${html}</div></div>`;
+  box.innerHTML = `<div class="alert alert--${type}"><div>${html}</div></div>`;
   box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 const clearAlert = () => { const b = qs('#formAlert'); if (b) b.innerHTML = ''; };
@@ -237,7 +237,7 @@ if (resetForm) {
       
       store.clearUser();
       alertBox('success', 'Password updated successfully! Taking you to login…');
-      toast('Password updated successfully! 🎉', 'success');
+      toast('Password updated successfully!', 'success');
       setTimeout(() => { location.href = 'login.html'; }, 1200);
     } catch (err) {
       setButtonLoading(btn, false);

@@ -266,7 +266,7 @@ export async function farmerView(user) {
  <br><small class="muted">Ref: ${escapeHtml(o.mpesa_receipt || 'SK' + String(orderId).replace(/\D/g, '') + 'K')}</small>
  ` : `
  <span class="badge badge--warn" title="Held in SokoShamba Escrow">
- ⏳ Escrow Pending (3-Day SLA)
+  Escrow Pending (3-Day SLA)
  </span>
  <br><small class="muted">Settles after buyer receipt</small>
  `}

@@ -27,7 +27,7 @@ function render() {
 
   itemsEl.innerHTML = items.map((i) => `
     <div class="cart-item">
-      <img src="${i.image}" alt="${escapeHtml(i.name)}" loading="lazy" data-emoji="${i.emoji || '🌿'}" data-label="${escapeHtml(i.name)}">
+      <img src="${i.image}" alt="${escapeHtml(i.name)}" loading="lazy" data-emoji="${i.emoji || ''}" data-label="${escapeHtml(i.name)}">
       <div class="list-row__main">
         <a href="product.html?id=${encodeURIComponent(i.productId)}"><strong>${escapeHtml(i.name)}</strong></a>
         <small>${escapeHtml(i.seller)} · ${escapeHtml(i.county)}</small>

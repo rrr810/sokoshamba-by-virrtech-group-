@@ -22,7 +22,7 @@ export const DEFAULT_DELIVERY_RATES = {
   boda: {
     id: 'boda',
     name: 'Boda-boda (Motorcycle)',
-    icon: '🏍️',
+    icon: '',
     maxPayloadKg: 30,       // Up to 30kg
     baseFee: 80,            // Base Vehicle Fee
     perKmRate: 25,          // KES per km
@@ -32,7 +32,7 @@ export const DEFAULT_DELIVERY_RATES = {
   car: {
     id: 'car',
     name: 'Car / Tuk-tuk / Pickup (1 Ton)',
-    icon: '🚚',
+    icon: '',
     maxPayloadKg: 1000,     // 31kg - 1,000kg (e.g. 96kg order handled by car)
     baseFee: 250,           // Base Vehicle Fee
     perKmRate: 40,          // KES per km
@@ -42,7 +42,7 @@ export const DEFAULT_DELIVERY_RATES = {
   canter: {
     id: 'canter',
     name: 'Canter / 3-Ton Truck',
-    icon: '🚛',
+    icon: '',
     maxPayloadKg: 3500,     // 1,001kg - 3,500kg
     baseFee: 800,           // Base Vehicle Fee
     perKmRate: 75,          // KES per km
@@ -52,7 +52,7 @@ export const DEFAULT_DELIVERY_RATES = {
   lorry: {
     id: 'lorry',
     name: 'Heavy Lorry / Transit Truck (10+ Tonnes)',
-    icon: '🚛',
+    icon: '',
     maxPayloadKg: 20000,    // > 3,500kg
     baseFee: 1800,          // Base Vehicle Fee
     perKmRate: 120,         // KES per km

@@ -156,7 +156,7 @@ export async function renderRouteMap(container, {
     <div style="position:absolute;top:12px;left:12px;right:12px;z-index:1000;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.96);backdrop-filter:blur(6px);padding:10px 14px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,0.12);border:1px solid #cbd5e1">
       <div style="display:flex;align-items:center;gap:8px">
         <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,0.3);animation:pulseDot 1.5s infinite"></span>
-        <strong style="font-size:13px;color:#0f172a">${isDelivered ? '🎯 Arrived & Delivered' : isOutForDelivery ? '🛵 Rider is on the way!' : '🧑‍🌾 Rider assigned'}</strong>
+        <strong style="font-size:13px;color:#0f172a">${isDelivered ? ' Arrived & Delivered' : isOutForDelivery ? ' Rider is on the way!' : ' Rider assigned'}</strong>
       </div>
       <span class="badge ${isDelivered ? 'badge--green' : 'badge--info'}" style="font-size:11px;font-weight:700">
         ${isDelivered ? 'Delivered' : `ETA: ~${estMins} mins (${distance} km)`}
@@ -167,11 +167,11 @@ export async function renderRouteMap(container, {
     <div style="position:absolute;bottom:12px;left:12px;right:12px;z-index:1000;background:rgba(255,255,255,0.96);backdrop-filter:blur(6px);padding:10px 14px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,0.12);display:flex;justify-content:space-between;align-items:center;border:1px solid #cbd5e1">
       <div>
         <div style="font-size:11px;color:#64748b">Assigned Delivery Rider</div>
-        <strong style="font-size:14px;color:#0f172a">🛵 ${escapeHtml(riderName)}</strong>
+        <strong style="font-size:14px;color:#0f172a"> ${escapeHtml(riderName)}</strong>
       </div>
       <div style="display:flex;gap:6px">
-        <a href="tel:${escapeHtml(riderPhone)}" class="btn btn--outline btn--sm" style="padding:6px 12px;font-size:12px">📞 Call</a>
-        <a href="https://wa.me/${String(riderPhone).replace(/[^\d]/g, '')}?text=Hi%20${encodeURIComponent(riderName)}!%20Checking%20on%20my%20SokoShamba%20delivery." target="_blank" rel="noopener" class="btn btn--primary btn--sm" style="padding:6px 12px;font-size:12px;background:#25D366;border-color:#25D366">💬 WhatsApp</a>
+        <a href="tel:${escapeHtml(riderPhone)}" class="btn btn--outline btn--sm" style="padding:6px 12px;font-size:12px"> Call</a>
+        <a href="https://wa.me/${String(riderPhone).replace(/[^\d]/g, '')}?text=Hi%20${encodeURIComponent(riderName)}!%20Checking%20on%20my%20SokoShamba%20delivery." target="_blank" rel="noopener" class="btn btn--primary btn--sm" style="padding:6px 12px;font-size:12px;background:#25D366;border-color:#25D366"> WhatsApp</a>
       </div>
     </div>
   `;
@@ -183,17 +183,17 @@ export async function renderRouteMap(container, {
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
 
       const farmIcon = L.divIcon({
-        html: `<div style="background:#0f5132;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 4px 10px rgba(0,0,0,0.3);border:3px solid #fff">🧑‍🌾</div>`,
+        html: `<div style="background:#0f5132;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 4px 10px rgba(0,0,0,0.3);border:3px solid #fff"></div>`,
         iconSize: [34, 34], iconAnchor: [17, 17]
       });
 
       const buyerIcon = L.divIcon({
-        html: `<div style="background:#2563eb;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 4px 10px rgba(0,0,0,0.3);border:3px solid #fff">🏠</div>`,
+        html: `<div style="background:#2563eb;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 4px 10px rgba(0,0,0,0.3);border:3px solid #fff"></div>`,
         iconSize: [34, 34], iconAnchor: [16, 16]
       });
 
       const riderIcon = L.divIcon({
-        html: `<div style="background:#10b981;color:#fff;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 0 6px rgba(16,185,129,0.35);border:3px solid #fff;">🛵</div>`,
+        html: `<div style="background:#10b981;color:#fff;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 0 6px rgba(16,185,129,0.35);border:3px solid #fff;"></div>`,
         iconSize: [38, 38], iconAnchor: [19, 19]
       });
 

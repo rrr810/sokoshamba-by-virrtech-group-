@@ -135,11 +135,11 @@ export const UNITS = [
 /* ======================================================= ACCOUNT TYPES */
 
 export const ACCOUNT_TYPES = [
-  { id: 'farmer', label: 'Farmer', icon: '🧑‍🌾', desc: 'Sell your produce, dairy, livestock or poultry directly to buyers.' },
-  { id: 'buyer', label: 'Buyer', icon: '🛒', desc: 'Source produce directly from verified farmers and cooperatives.' },
-  { id: 'supplier', label: 'Supplier', icon: '🏪', desc: 'Sell seeds, fertilizer, animal feed and farm equipment.' },
-  { id: 'rider', label: 'Rider / Transport', icon: '🚛', desc: 'Offer boda-boda, pickup, lorry or refrigerated transport for produce.' },
-  { id: 'service', label: 'Other Service', icon: '🧰', desc: 'Machinery hire, storage, veterinary, irrigation or consulting.' }
+  { id: 'farmer', label: 'Farmer', icon: '', desc: 'Sell your produce, dairy, livestock or poultry directly to buyers.' },
+  { id: 'buyer', label: 'Buyer', icon: '', desc: 'Source produce directly from verified farmers and cooperatives.' },
+  { id: 'supplier', label: 'Supplier', icon: '', desc: 'Sell seeds, fertilizer, animal feed and farm equipment.' },
+  { id: 'rider', label: 'Rider / Transport', icon: '', desc: 'Offer boda-boda, pickup, lorry or refrigerated transport for produce.' },
+  { id: 'service', label: 'Other Service', icon: '', desc: 'Machinery hire, storage, veterinary, irrigation or consulting.' }
 ];
 
 /* ============================================================ STATUSES */

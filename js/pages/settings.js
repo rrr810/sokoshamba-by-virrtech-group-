@@ -26,7 +26,7 @@ if (user) {
           <div><dt>Email</dt><dd>${escapeHtml(user.email)}</dd></div>
           <div><dt>Phone</dt><dd>${escapeHtml(user.phone)}</dd></div>
           <div><dt>Account type</dt><dd style="text-transform:capitalize">${escapeHtml(user.accountType)}</dd></div>
-          <div><dt>Verification</dt><dd>${user.verified ? '✅ Verified' : '⚠️ Pending'}</dd></div>
+          <div><dt>Verification</dt><dd>${user.verified ? 'Verified' : 'Pending'}</dd></div>
         </dl>
         <div class="form-actions">
           <a class="btn btn--primary" href="profile.html">Edit profile</a>

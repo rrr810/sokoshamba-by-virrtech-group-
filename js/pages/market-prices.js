@@ -135,8 +135,8 @@ function getPriceFor(commodity, county) {
 }
 
 const trendBadge = (t) => {
-  if (t > 0) return `<span class="badge badge--green" style="font-size:11px">▲ +${t.toFixed(1)}% (Rising)</span>`;
-  if (t < 0) return `<span class="badge badge--danger" style="font-size:11px">▼ ${Math.abs(t).toFixed(1)}% (Easing)</span>`;
+  if (t > 0) return `<span class="badge badge--green" style="font-size:11px"> +${t.toFixed(1)}% (Rising)</span>`;
+  if (t < 0) return `<span class="badge badge--danger" style="font-size:11px"> ${Math.abs(t).toFixed(1)}% (Easing)</span>`;
   return `<span class="badge badge--light" style="font-size:11px">— Stable</span>`;
 };
 
@@ -232,7 +232,7 @@ async function load() {
           <tr>
             <td><strong>${escapeHtml(r.crop)}</strong></td>
             <td>${escapeHtml(r.market)}</td>
-            <td>📍 <strong>${escapeHtml(r.county)}</strong></td>
+            <td> <strong>${escapeHtml(r.county)}</strong></td>
             <td><strong style="color:var(--green-800);font-size:1.05rem">${formatKES(r.buyingPrice)}</strong></td>
             <td><strong>${formatKES(r.sellingPrice)}</strong></td>
             <td>${escapeHtml(r.unit)}</td>
@@ -243,7 +243,7 @@ async function load() {
       </tbody>
     </table></div>
     <div class="card__foot small muted" style="background:#f8fafc;padding:12px 18px;border-top:1px solid #e2e8f0">
-      🛡️ <strong>Source Transparency:</strong> Prices are verified reference rates compiled from Kenyan wholesale auction centers, terminal market boards, and agricultural price monitoring. All rates exclude freight and municipal cess.
+       <strong>Source Transparency:</strong> Prices are verified reference rates compiled from Kenyan wholesale auction centers, terminal market boards, and agricultural price monitoring. All rates exclude freight and municipal cess.
     </div>`;
 }
 

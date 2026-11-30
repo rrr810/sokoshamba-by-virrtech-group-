@@ -26,12 +26,12 @@ const QUESTIONS = [
     sub: 'Be realistic — the land you can actually work this season, not everything you own.',
     type: 'choice',
     options: [
-      { v: '0.125', icon: '🪴', t: 'A small plot', d: 'Kitchen garden, about 1/8 acre' },
-      { v: '0.25',  icon: '🌱', t: 'Quarter acre', d: 'Typical urban / peri-urban plot' },
-      { v: '0.5',   icon: '🌾', t: 'Half acre',    d: 'Small but serious' },
-      { v: '1',     icon: '🚜', t: '1 acre',       d: 'Standard smallholder plot' },
-      { v: '2',     icon: '🏞️', t: '2-3 acres',    d: 'Family farm scale' },
-      { v: '5',     icon: '🌍', t: '5+ acres',     d: 'Commercial scale' }
+      { v: '0.125', icon: '', t: 'A small plot', d: 'Kitchen garden, about 1/8 acre' },
+      { v: '0.25',  icon: '', t: 'Quarter acre', d: 'Typical urban / peri-urban plot' },
+      { v: '0.5',   icon: '', t: 'Half acre',    d: 'Small but serious' },
+      { v: '1',     icon: '', t: '1 acre',       d: 'Standard smallholder plot' },
+      { v: '2',     icon: '', t: '2-3 acres',    d: 'Family farm scale' },
+      { v: '5',     icon: '', t: '5+ acres',     d: 'Commercial scale' }
     ]
   },
   {
@@ -40,11 +40,11 @@ const QUESTIONS = [
     sub: 'Money you can genuinely afford to put in — not money you hope to borrow.',
     type: 'choice',
     options: [
-      { v: '10000',  icon: '💵', t: 'Under KES 15,000', d: 'Very tight start' },
-      { v: '30000',  icon: '💰', t: 'KES 15,000 – 50,000', d: 'Small but workable' },
-      { v: '80000',  icon: '💸', t: 'KES 50,000 – 120,000', d: 'Comfortable smallholder budget' },
-      { v: '200000', icon: '🏦', t: 'KES 120,000 – 300,000', d: 'Serious investment' },
-      { v: '500000', icon: '🏛️', t: 'Over KES 300,000', d: 'Commercial capital' }
+      { v: '10000',  icon: '', t: 'Under KES 15,000', d: 'Very tight start' },
+      { v: '30000',  icon: '', t: 'KES 15,000 – 50,000', d: 'Small but workable' },
+      { v: '80000',  icon: '', t: 'KES 50,000 – 120,000', d: 'Comfortable smallholder budget' },
+      { v: '200000', icon: '', t: 'KES 120,000 – 300,000', d: 'Serious investment' },
+      { v: '500000', icon: '', t: 'Over KES 300,000', d: 'Commercial capital' }
     ]
   },
   {
@@ -53,9 +53,9 @@ const QUESTIONS = [
     sub: 'River, borehole, tank, piped water — anything you can use in a dry spell.',
     type: 'choice',
     options: [
-      { v: 'yes',       icon: '💧', t: 'Yes, reliable',   d: 'I can irrigate whenever needed' },
-      { v: 'sometimes', icon: '🌧️', t: 'Only sometimes',  d: 'Seasonal river or a small tank' },
-      { v: 'no',        icon: '☀️', t: 'No, rain only',    d: 'I depend entirely on rainfall' }
+      { v: 'yes',       icon: '', t: 'Yes, reliable',   d: 'I can irrigate whenever needed' },
+      { v: 'sometimes', icon: '', t: 'Only sometimes',  d: 'Seasonal river or a small tank' },
+      { v: 'no',        icon: '', t: 'No, rain only',    d: 'I depend entirely on rainfall' }
     ]
   },
   {
@@ -64,9 +64,9 @@ const QUESTIONS = [
     sub: 'Be honest — this changes what we recommend. There is no wrong answer.',
     type: 'choice',
     options: [
-      { v: 'none',        icon: '🆕', t: 'Complete beginner', d: 'This is my first time farming' },
-      { v: 'some',        icon: '🌿', t: 'Some experience',   d: 'I have helped or grown a little' },
-      { v: 'experienced', icon: '🎓', t: 'Experienced',       d: 'I have farmed several seasons' }
+      { v: 'none',        icon: '', t: 'Complete beginner', d: 'This is my first time farming' },
+      { v: 'some',        icon: '', t: 'Some experience',   d: 'I have helped or grown a little' },
+      { v: 'experienced', icon: '', t: 'Experienced',       d: 'I have farmed several seasons' }
     ]
   },
   {
@@ -75,10 +75,10 @@ const QUESTIONS = [
     sub: 'Different goals need completely different crops.',
     type: 'choice',
     options: [
-      { v: 'quick',  icon: '⚡', t: 'Money quickly',    d: 'I need income within 2-3 months' },
-      { v: 'profit', icon: '📈', t: 'Highest profit',   d: 'I can wait for the biggest return' },
-      { v: 'steady', icon: '🔄', t: 'Steady income',    d: 'Something that pays every week or month' },
-      { v: 'food',   icon: '🍲', t: 'Feed my family',   d: 'Food security first, sell the surplus' }
+      { v: 'quick',  icon: '', t: 'Money quickly',    d: 'I need income within 2-3 months' },
+      { v: 'profit', icon: '', t: 'Highest profit',   d: 'I can wait for the biggest return' },
+      { v: 'steady', icon: '', t: 'Steady income',    d: 'Something that pays every week or month' },
+      { v: 'food',   icon: '', t: 'Feed my family',   d: 'Food security first, sell the surplus' }
     ]
   }
 ];
@@ -94,19 +94,19 @@ function progressBar() {
 function renderIntro() {
   wiz.innerHTML = `
     <div class="card card--pad text-center">
-      <div style="font-size:3.5rem" aria-hidden="true">🌱</div>
+      <div style="font-size:3.5rem" aria-hidden="true"></div>
       <h2 class="mt-3" style="font-size:1.9rem">Let's build your farm plan</h2>
       <p class="lead mt-3">Six quick questions. Then you get a complete plan showing exactly what to grow,
         what it costs, what you could earn, and a week-by-week calendar.</p>
 
       <div class="grid gap-3 mt-6" style="text-align:left">
-        <div class="flex gap-3 items-center"><span style="font-size:1.5rem">🎯</span>
+        <div class="flex gap-3 items-center"><span style="font-size:1.5rem"></span>
           <div><strong>Matched to your county</strong><div class="small muted">Real altitude and rainfall data for all 47 counties</div></div></div>
-        <div class="flex gap-3 items-center"><span style="font-size:1.5rem">💰</span>
+        <div class="flex gap-3 items-center"><span style="font-size:1.5rem"></span>
           <div><strong>Honest costings</strong><div class="small muted">Every shilling: seed, fertilizer, labour, transport</div></div></div>
-        <div class="flex gap-3 items-center"><span style="font-size:1.5rem">📅</span>
+        <div class="flex gap-3 items-center"><span style="font-size:1.5rem"></span>
           <div><strong>A calendar you can follow</strong><div class="small muted">From land prep to selling day</div></div></div>
-        <div class="flex gap-3 items-center"><span style="font-size:1.5rem">🛒</span>
+        <div class="flex gap-3 items-center"><span style="font-size:1.5rem"></span>
           <div><strong>Buy your inputs right here</strong><div class="small muted">Direct links to seed and fertilizer on the marketplace</div></div></div>
       </div>
 
@@ -151,7 +151,7 @@ function renderQuestion() {
       <div class="form-actions">
         ${step > 0 ? `<button class="btn btn--outline" id="backBtn">← Back</button>` : `<a class="btn btn--outline" href="${page('calculator.html')}">Farm tools</a>`}
         <button class="btn btn--primary" id="nextBtn" ${current ? '' : 'disabled'}>
-          ${step === QUESTIONS.length - 1 ? '🌾 Build my plan' : 'Next →'}
+          ${step === QUESTIONS.length - 1 ? ' Build my plan' : 'Next →'}
         </button>
       </div>
     </div>`;
@@ -166,7 +166,7 @@ function renderQuestion() {
       const hint = qs('#zoneHint');
       if (v) {
         const z = zoneFor(v);
-        hint.innerHTML = `<div class="alert alert--info"><span aria-hidden="true">📍</span>
+        hint.innerHTML = `<div class="alert alert--info">
           <div><strong>${escapeHtml(v)}</strong> — ${escapeHtml(z.zone)}.
           ${z.altitude} altitude, ${z.rain} rainfall.</div></div>`;
       } else { hint.innerHTML = ''; }
@@ -212,7 +212,7 @@ function renderResults() {
     const recs = recommend(answers);
     if (!recs.length) {
       wiz.innerHTML = `<div class="card card--pad">
-        <div class="state state--error"><div class="state__icon">🤔</div>
+        <div class="state state--error"><div class="state__icon"></div>
         <h3>We couldn't find a good match</h3>
         <p>Try increasing your budget or land size, then run it again.</p>
         <button class="btn btn--primary mt-3" id="againBtn">Start over</button></div></div>`;
@@ -229,14 +229,14 @@ function paintResults(recs) {
 
   wiz.innerHTML = `
     <div class="card card--pad" style="background:linear-gradient(135deg,var(--green-50),#fff);border-color:var(--green-300)">
-      <div style="font-size:2.5rem" aria-hidden="true">🎉</div>
+      <div style="font-size:2.5rem" aria-hidden="true"></div>
       <h2 class="mt-2" style="font-size:1.6rem">Your farm plan is ready</h2>
       <p class="lead mt-2">Based on <strong>${acres} acre(s)</strong> in <strong>${escapeHtml(answers.county)}</strong>
         (${escapeHtml(z.zone)}), a budget of <strong>${formatKES(answers.budget)}</strong>,
         ${answers.water === 'yes' ? 'reliable irrigation' : answers.water === 'sometimes' ? 'seasonal water' : 'rain-fed only'}.</p>
       <div class="flex gap-2 mt-4 wrap">
-        <button class="btn btn--outline btn--sm" id="redoBtn">↻ Change my answers</button>
-        <button class="btn btn--outline btn--sm" id="printBtn">🖨 Print / save PDF</button>
+        <button class="btn btn--outline btn--sm" id="redoBtn"> Change my answers</button>
+        <button class="btn btn--outline btn--sm" id="printBtn"> Print / save PDF</button>
       </div>
     </div>
 
@@ -246,10 +246,10 @@ function paintResults(recs) {
       <h2>Ready to start?</h2>
       <p>Buy your seed, fertilizer and equipment from verified sellers across Kenya — or ask us anything on WhatsApp.</p>
       <div class="hero__cta" style="justify-content:center">
-        <a class="btn btn--light btn--lg" href="${page('marketplace.html')}">🛒 Shop inputs</a>
+        <a class="btn btn--light btn--lg" href="${page('marketplace.html')}"> Shop inputs</a>
         <a class="btn btn--outline btn--lg" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)"
            href="https://wa.me/254740793959?text=${encodeURIComponent('Hi SokoShamba! I just made a farm plan for ' + answers.county + ' and I have a question:')}"
-           target="_blank" rel="noopener">💬 Ask a question</a>
+           target="_blank" rel="noopener"> Ask a question</a>
       </div>
     </div>`;
 
@@ -262,7 +262,7 @@ function paintResults(recs) {
       const box = qs('#cal-' + btn.dataset.cal);
       const open = box.hidden;
       box.hidden = !open;
-      btn.textContent = open ? '▲ Hide the calendar' : '📅 Show week-by-week calendar';
+      btn.textContent = open ? ' Hide the calendar' : ' Show week-by-week calendar';
     });
   });
 }
@@ -277,7 +277,7 @@ function renderRec(rec) {
   return `
   <article class="rec ${rec.rank === 1 ? 'top' : ''}">
     <div class="rec__head">
-      ${rec.rank === 1 ? '<span class="rec__badge">⭐ BEST MATCH FOR YOUR FARM</span>' : `<span class="rec__badge">Option ${rec.rank}</span>`}
+      ${rec.rank === 1 ? '<span class="rec__badge"> BEST MATCH FOR YOUR FARM</span>' : `<span class="rec__badge">Option ${rec.rank}</span>`}
       <div class="flex items-center gap-3">
         <span style="font-size:2.4rem" aria-hidden="true">${e.emoji}</span>
         <div>
@@ -294,7 +294,7 @@ function renderRec(rec) {
       <!-- Why this crop -->
       ${rec.reasons.length ? `
         <div class="flex gap-2 wrap mb-4">
-          ${rec.reasons.slice(0, 4).map((r) => `<span class="pill">✓ ${escapeHtml(r)}</span>`).join('')}
+          ${rec.reasons.slice(0, 4).map((r) => `<span class="pill"> ${escapeHtml(r)}</span>`).join('')}
         </div>` : ''}
 
       <!-- Financial Overview -->
@@ -309,7 +309,7 @@ function renderRec(rec) {
       </p>
 
       <!-- Itemized Budget Breakdown (Separated Categories) -->
-      <h4 class="mt-5 mb-2" style="font-size:var(--fs-base)">💰 Where Your Money Goes (Itemized Production Budget)</h4>
+      <h4 class="mt-5 mb-2" style="font-size:var(--fs-base)"> Where Your Money Goes (Itemized Production Budget)</h4>
       <p class="small muted mb-3">Itemized costs based on verified Kenyan smallholder input and labor rates:</p>
       ${rec.costing.lines.map((l) => `
         <div class="cost-row">
@@ -322,20 +322,20 @@ function renderRec(rec) {
       </div>
 
       <!-- Crop-Specific Agronomic Guide -->
-      <h4 class="mt-6 mb-3" style="font-size:var(--fs-base)">🌱 Crop-Specific Agronomic Requirements</h4>
+      <h4 class="mt-6 mb-3" style="font-size:var(--fs-base)"> Crop-Specific Agronomic Requirements</h4>
       <div class="grid gap-3" style="background:#f8fafc;padding:16px;border-radius:10px;border:1px solid #e2e8f0;font-size:13px;line-height:1.6">
-        <div><strong>🧪 Suitable Soils:</strong> ${escapeHtml(agro.soil || 'Well-drained fertile loams.')}</div>
-        <div><strong>🌦️ Climate &amp; Rainfall:</strong> ${escapeHtml(agro.climate || 'Moderate Kenyan climate.')}</div>
-        <div><strong>📏 Planting &amp; Spacing:</strong> ${escapeHtml(agro.planting || 'Plant at onset of rains at certified spacing.')}</div>
-        <div><strong>🧪 Crop-Specific Fertilizer:</strong> ${escapeHtml(agro.fertilizer || 'Apply basal fertilizer at planting and top-dressing.')}</div>
-        <div><strong>🌾 Organic Matter:</strong> ${escapeHtml(agro.organic || 'Apply 2-4 tonnes well-rotted farmyard manure.')}</div>
-        <div><strong>🐛 Pest Management:</strong> ${escapeHtml(agro.pests || 'Scout regularly for common pests.')}</div>
-        <div><strong>🦠 Disease Control:</strong> ${escapeHtml(agro.diseases || 'Apply preventive fungicides during wet periods.')}</div>
-        <div><strong>🌾 Harvesting &amp; Post-Harvest:</strong> ${escapeHtml(agro.harvesting || 'Harvest at physiological maturity and dry properly.')}</div>
+        <div><strong> Suitable Soils:</strong> ${escapeHtml(agro.soil || 'Well-drained fertile loams.')}</div>
+        <div><strong> Climate &amp; Rainfall:</strong> ${escapeHtml(agro.climate || 'Moderate Kenyan climate.')}</div>
+        <div><strong> Planting &amp; Spacing:</strong> ${escapeHtml(agro.planting || 'Plant at onset of rains at certified spacing.')}</div>
+        <div><strong> Crop-Specific Fertilizer:</strong> ${escapeHtml(agro.fertilizer || 'Apply basal fertilizer at planting and top-dressing.')}</div>
+        <div><strong> Organic Matter:</strong> ${escapeHtml(agro.organic || 'Apply 2-4 tonnes well-rotted farmyard manure.')}</div>
+        <div><strong> Pest Management:</strong> ${escapeHtml(agro.pests || 'Scout regularly for common pests.')}</div>
+        <div><strong> Disease Control:</strong> ${escapeHtml(agro.diseases || 'Apply preventive fungicides during wet periods.')}</div>
+        <div><strong> Harvesting &amp; Post-Harvest:</strong> ${escapeHtml(agro.harvesting || 'Harvest at physiological maturity and dry properly.')}</div>
       </div>
 
       <!-- Dynamic Week-by-Week Calendar -->
-      <h4 class="mt-6 mb-2" style="font-size:var(--fs-base)">📅 Dynamic Week-by-Week Farming Calendar</h4>
+      <h4 class="mt-6 mb-2" style="font-size:var(--fs-base)"> Dynamic Week-by-Week Farming Calendar</h4>
       <p class="small muted mb-3">Realistic, dynamic schedule calculated from your planting timeline:</p>
       <div class="card card--pad" style="background:#fff;border:1px solid #e2e8f0">
         <ul class="cal" style="padding:0;margin:0">
@@ -352,9 +352,9 @@ function renderRec(rec) {
 
       <!-- Buy Inputs -->
       <div class="flex gap-2 mt-5 wrap">
-        <a class="btn btn--primary btn--sm" href="${page('marketplace.html')}?category=seeds">🛒 Buy Certified Seeds</a>
-        <a class="btn btn--primary btn--sm" href="${page('marketplace.html')}?category=fertilizer">🧪 Buy Fertilizer</a>
-        <a class="btn btn--outline btn--sm" href="${page('calculator.html')}">🧮 Fine-tune in Cost Calculator</a>
+        <a class="btn btn--primary btn--sm" href="${page('marketplace.html')}?category=seeds"> Buy Certified Seeds</a>
+        <a class="btn btn--primary btn--sm" href="${page('marketplace.html')}?category=fertilizer"> Buy Fertilizer</a>
+        <a class="btn btn--outline btn--sm" href="${page('calculator.html')}"> Fine-tune in Cost Calculator</a>
       </div>
     </div>
   </article>`;

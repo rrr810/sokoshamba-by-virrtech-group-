@@ -66,7 +66,7 @@ export function generateBuyerReceiptEmail(order) {
 <body>
 <div class="wrapper">
   <div class="header">
-    <h1>🌿 SokoShamba by VirrTech</h1>
+    <h1> SokoShamba by VirrTech</h1>
     <p>Official Payment Receipt &amp; Order Confirmation</p>
   </div>
   <div class="content">
@@ -82,8 +82,8 @@ export function generateBuyerReceiptEmail(order) {
 
     <!-- DELIVERY DESTINATION CARD -->
     <div class="delivery-card">
-      <strong style="color: #166534; font-size: 13px;">📍 Delivery Destination:</strong><br>
-      <strong>${escapeHtml(buyerName)}</strong> · 📞 ${escapeHtml(buyerPhone)}<br>
+      <strong style="color: #166534; font-size: 13px;"> Delivery Destination:</strong><br>
+      <strong>${escapeHtml(buyerName)}</strong> ·  ${escapeHtml(buyerPhone)}<br>
       <span>${escapeHtml(deliveryLine ? deliveryLine + ', ' : '')}${escapeHtml(deliveryTown)}, ${escapeHtml(deliveryCounty)}</span>
     </div>
 
@@ -120,7 +120,7 @@ export function generateBuyerReceiptEmail(order) {
 
     <!-- WHAT HAPPENS NEXT -->
     <div class="ops-notice">
-      <strong>🚚 What happens next?</strong><br>
+      <strong> What happens next?</strong><br>
       1. <strong>Harvest Verification:</strong> Our operations team is contacting the farm depot to verify harvest and packaging.<br>
       2. <strong>Transport Dispatch:</strong> We source dedicated transport (Boda / Pickup Truck) based on distance and cargo weight.<br>
       3. <strong>Arrival Call:</strong> We will call you directly at <strong>${escapeHtml(buyerPhone)}</strong> with your driver's details and estimated arrival time.
@@ -128,14 +128,14 @@ export function generateBuyerReceiptEmail(order) {
 
     <div style="text-align: center; margin-top: 24px;">
       <a class="btn-primary" href="https://sokoshamba.co.ke/pages/order-details.html?id=${encodeURIComponent(orderRef)}">
-        📱 Track Live Order Status
+         Track Live Order Status
       </a>
     </div>
   </div>
 
   <div class="footer">
     <strong>SokoShamba by VirrTech</strong> · Connecting Kenya's Agricultural Community<br>
-    Customer Support: <a href="mailto:virrtech@gmail.com">virrtech@gmail.com</a> · 📞 <a href="tel:+254740793959">+254 740 793 959</a><br>
+    Customer Support: <a href="mailto:virrtech@gmail.com">virrtech@gmail.com</a> ·  <a href="tel:+254740793959">+254 740 793 959</a><br>
     Eldoret &amp; Nairobi, Kenya · <a href="https://sokoshamba.co.ke">https://sokoshamba.co.ke</a>
   </div>
 </div>
@@ -177,7 +177,7 @@ export function generateFarmerNewOrderEmail(order) {
 <body>
 <div class="wrapper">
   <div class="header">
-    <h1>🧑‍🌾 SokoShamba — New Harvest Order!</h1>
+    <h1> SokoShamba — New Harvest Order!</h1>
     <p>Buyer Payment Secured in SokoShamba Escrow · Order #${escapeHtml(orderRef)}</p>
   </div>
   <div class="content">
@@ -188,7 +188,7 @@ export function generateFarmerNewOrderEmail(order) {
 
     <!-- PRODUCE & PAYOUT BREAKDOWN -->
     <div class="payout-card">
-      <div style="font-size: 12px; color: #15803d; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">📦 Produce to Prepare &amp; Pack:</div>
+      <div style="font-size: 12px; color: #15803d; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;"> Produce to Prepare &amp; Pack:</div>
       <div style="font-size: 16px; font-weight: 700; margin: 8px 0 14px; color: #14532d;">
         ${items.map(i => `${i.qty} × ${escapeHtml(i.name || i.name_snapshot)} (${escapeHtml(i.unit || 'unit')})`).join(', ')}
       </div>
@@ -209,7 +209,7 @@ export function generateFarmerNewOrderEmail(order) {
 
     <!-- ESCROW SLA & NEXT STEPS -->
     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; font-size: 13px; line-height: 1.6; color: #475569;">
-      <strong>🛡️ SokoShamba 3-Day Escrow Settlement Policy:</strong><br>
+      <strong> SokoShamba 3-Day Escrow Settlement Policy:</strong><br>
       • SokoShamba operations (+254 740 793 959) will call you shortly to confirm packaging readiness.<br>
       • Dedicated transporter will arrive at your depot for pickup.<br>
       • Your net payout of <strong>${formatKES(netPayout)}</strong> will be disbursed to your M-Pesa within <strong>3 business days</strong> of delivery confirmation.
@@ -217,14 +217,14 @@ export function generateFarmerNewOrderEmail(order) {
 
     <div style="text-align: center; margin-top: 24px;">
       <a class="btn-farmer" href="https://sokoshamba.co.ke/pages/farmer-dashboard.html">
-        🌾 Open Farmer Dashboard
+         Open Farmer Dashboard
       </a>
     </div>
   </div>
 
   <div class="footer">
     <strong>SokoShamba by VirrTech</strong> · Kenya's Farmer-First Marketplace<br>
-    Farmer Help Desk: <a href="mailto:virrtech@gmail.com">virrtech@gmail.com</a> · 📞 <a href="tel:+254740793959">+254 740 793 959</a>
+    Farmer Help Desk: <a href="mailto:virrtech@gmail.com">virrtech@gmail.com</a> ·  <a href="tel:+254740793959">+254 740 793 959</a>
   </div>
 </div>
 </body>
@@ -261,7 +261,7 @@ export function generateAdminOpsAlertEmail(order) {
   const paymentReceipt = order.mpesaReceipt || order.mpesa_receipt || 'PSTK-VERIFIED';
   const paymentMethod = order.paymentMethod || order.payment_method || 'Paystack Live';
 
-  const vehicleClass = weightKg > 1000 ? '🚛 Lorry / Canter (>1 Tonne)' : (weightKg > 30 ? '🚚 Pickup Truck / Van (30-1000kg)' : '🏍️ Boda-boda (<30kg)');
+  const vehicleClass = weightKg > 1000 ? ' Lorry / Canter (>1 Tonne)' : (weightKg > 30 ? ' Pickup Truck / Van (30-1000kg)' : ' Boda-boda (<30kg)');
   const riderPayout = deliveryFee > 500 ? Math.round(deliveryFee * 0.92) : Math.round(deliveryFee * 0.95);
 
   const cleanPhone = (p) => String(p).replace(/[^\d]/g, '');
@@ -296,7 +296,7 @@ export function generateAdminOpsAlertEmail(order) {
 <body>
 <div class="wrapper">
   <div class="header">
-    <span class="header-badge">🚨 SokoShamba Ops &amp; Delivery Dispatch</span>
+    <span class="header-badge"> SokoShamba Ops &amp; Delivery Dispatch</span>
     <h1>New Order Manifest #${escapeHtml(orderRef)}</h1>
     <div style="font-size: 13px; opacity: 0.9; margin-top: 4px; color: #dcfce7;">
       Total Collected: <strong>${formatKES(total)}</strong> · Method: <strong>${escapeHtml(paymentMethod)}</strong> (Ref: ${escapeHtml(paymentReceipt)})
@@ -306,14 +306,14 @@ export function generateAdminOpsAlertEmail(order) {
   <div class="content">
 
     <!-- TWO-COLUMN ROUTING: ORIGIN (FARMER) vs DESTINATION (BUYER) -->
-    <div class="section-title">📍 Logistics Routing &amp; Contact Details</div>
+    <div class="section-title"> Logistics Routing &amp; Contact Details</div>
     <div style="margin-bottom: 16px;">
       <table style="width: 100%; border-collapse: separate; border-spacing: 8px 0;">
         <tr>
           <!-- ORIGIN / FARMER -->
           <td style="width: 50%; vertical-align: top; background: #f8fafc; border: 1.5px solid #bbf7d0; border-radius: 8px; padding: 14px; font-size: 13px;">
             <div style="font-weight: 800; color: #166534; font-size: 12px; text-transform: uppercase; margin-bottom: 6px;">
-              🧑‍🌾 1. Origin (Farmer Depot)
+               1. Origin (Farmer Depot)
             </div>
             <strong>Farmer:</strong> ${escapeHtml(farmerName)}<br>
             <strong>Phone:</strong> <a href="tel:${escapeHtml(farmerPhone)}" style="color:#0f5132;font-weight:700">${escapeHtml(farmerPhone)}</a><br>
@@ -321,7 +321,7 @@ export function generateAdminOpsAlertEmail(order) {
             <strong>Escrow Net Payout:</strong> <span style="color:#166534;font-weight:800">${formatKES(farmerNetPayout)}</span><br>
             <div style="margin-top: 8px;">
               <a href="https://wa.me/${cleanPhone(farmerPhone)}?text=Hi%20${encodeURIComponent(farmerName)}!%20SokoShamba%20Operations%20verifying%20harvest%20readiness%20for%20order%20${encodeURIComponent(orderRef)}." style="background:#25D366;color:#fff;padding:4px 10px;border-radius:4px;text-decoration:none;font-size:11px;font-weight:700;display:inline-block">
-                💬 WhatsApp Farmer
+                 WhatsApp Farmer
               </a>
             </div>
           </td>
@@ -329,7 +329,7 @@ export function generateAdminOpsAlertEmail(order) {
           <!-- DESTINATION / BUYER -->
           <td style="width: 50%; vertical-align: top; background: #f8fafc; border: 1.5px solid #93c5fd; border-radius: 8px; padding: 14px; font-size: 13px;">
             <div style="font-weight: 800; color: #1e40af; font-size: 12px; text-transform: uppercase; margin-bottom: 6px;">
-              🛒 2. Drop-off (Buyer Delivery)
+               2. Drop-off (Buyer Delivery)
             </div>
             <strong>Buyer:</strong> ${escapeHtml(buyerName)}<br>
             <strong>Phone:</strong> <a href="tel:${escapeHtml(buyerPhone)}" style="color:#1e40af;font-weight:700">${escapeHtml(buyerPhone)}</a><br>
@@ -338,7 +338,7 @@ export function generateAdminOpsAlertEmail(order) {
             <strong>Address / Gate:</strong> ${escapeHtml(destLine)}<br>
             <div style="margin-top: 8px;">
               <a href="https://wa.me/${cleanPhone(buyerPhone)}?text=Hi%20${encodeURIComponent(buyerName)}!%20SokoShamba%20Operations%20here.%20Your%20order%20${encodeURIComponent(orderRef)}%20is%20being%20prepared." style="background:#25D366;color:#fff;padding:4px 10px;border-radius:4px;text-decoration:none;font-size:11px;font-weight:700;display:inline-block">
-                💬 WhatsApp Buyer
+                 WhatsApp Buyer
               </a>
             </div>
           </td>
@@ -347,7 +347,7 @@ export function generateAdminOpsAlertEmail(order) {
     </div>
 
     <!-- CARGO SPECIFICATION & VEHICLE DISPATCH -->
-    <div class="section-title">⚖️ Cargo Specifications &amp; Transport Vehicle</div>
+    <div class="section-title"> Cargo Specifications &amp; Transport Vehicle</div>
     <table class="manifest-table">
       <thead>
         <tr>
@@ -393,7 +393,7 @@ export function generateAdminOpsAlertEmail(order) {
     </div>
 
     <!-- FINANCIAL ESCROW AUDIT -->
-    <div class="section-title">💰 Platform Financial Summary</div>
+    <div class="section-title"> Platform Financial Summary</div>
     <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; font-size: 13px;">
       <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
         <span>Produce Subtotal:</span><span>${formatKES(subtotal)}</span>
@@ -413,7 +413,7 @@ export function generateAdminOpsAlertEmail(order) {
     </div>
 
     <!-- NEARBY RIDERS -->
-    <div class="section-title">🏍️ Suggested Riders Near ${escapeHtml(originCounty)}</div>
+    <div class="section-title"> Suggested Riders Near ${escapeHtml(originCounty)}</div>
     <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px 16px;font-size:13px;margin-bottom:16px">
       <div style="display:flex;justify-content:space-between;margin-bottom:6px">
         <span><strong>Kevin Kipchirchir</strong> (Boda-boda)</span>
@@ -437,10 +437,10 @@ export function generateAdminOpsAlertEmail(order) {
       </div>
       <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
         <a class="btn-dispatch" href="https://sokoshamba.co.ke/pages/admin.html">
-          🚀 Open Admin Console &amp; Assign Rider
+           Open Admin Console &amp; Assign Rider
         </a>
         <a class="btn-secondary" href="https://sokoshamba.co.ke/pages/order-details.html?id=${encodeURIComponent(orderRef)}">
-          👁️ Live Order View
+           Live Order View
         </a>
       </div>
     </div>
@@ -483,7 +483,7 @@ export function generateBuyerDispatchEmail(order) {
 <body>
 <div class="wrapper">
   <div class="header">
-    <h1 style="margin:0;font-size:22px">🚚 SokoShamba — Transport Dispatched!</h1>
+    <h1 style="margin:0;font-size:22px"> SokoShamba — Transport Dispatched!</h1>
     <p style="margin:4px 0 0;font-size:13px;color:#dbeafe">Order #${escapeHtml(orderRef)} is En Route</p>
   </div>
   <div class="content">
@@ -493,13 +493,13 @@ export function generateBuyerDispatchEmail(order) {
     </p>
 
     <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:16px;margin:18px 0;font-size:13px;color:#1e3a8a">
-      <strong>📞 Delivery Arrival Notice:</strong><br>
+      <strong> Delivery Arrival Notice:</strong><br>
       Please keep your phone (<strong>${escapeHtml(buyerPhone)}</strong>) on and reachable. SokoShamba logistics operations and your dedicated driver will call you upon arrival.
     </div>
 
     <div style="text-align:center">
       <a class="btn" href="https://sokoshamba.co.ke/pages/order-details.html?id=${encodeURIComponent(orderRef)}">
-        📍 Track Driver &amp; Delivery Status
+         Track Driver &amp; Delivery Status
       </a>
     </div>
   </div>
@@ -536,7 +536,7 @@ export function generateBuyerDeliveredEmail(order) {
 <body>
 <div class="wrapper">
   <div class="header">
-    <h1 style="margin:0;font-size:22px">🌾 SokoShamba — Order Delivered!</h1>
+    <h1 style="margin:0;font-size:22px"> SokoShamba — Order Delivered!</h1>
     <p style="margin:4px 0 0;font-size:13px;color:#dcfce7">Order #${escapeHtml(orderRef)} Completed</p>
   </div>
   <div class="content">
@@ -546,13 +546,13 @@ export function generateBuyerDeliveredEmail(order) {
     </p>
 
     <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin:18px 0;font-size:13px;color:#14532d">
-      <strong>🌟 Feedback &amp; Reorders:</strong><br>
+      <strong> Feedback &amp; Reorders:</strong><br>
       We hope you enjoy the farm-fresh produce! You can view your past receipts anytime or browse more seasonal harvests on our marketplace.
     </div>
 
     <div style="text-align:center">
       <a class="btn" href="https://sokoshamba.co.ke/pages/marketplace.html">
-        🛒 Browse Marketplace for More Produce
+         Browse Marketplace for More Produce
       </a>
     </div>
   </div>
@@ -590,7 +590,7 @@ export function generateFarmerPayoutEmail(order, payoutAmount) {
 <body>
 <div class="wrapper">
   <div class="header">
-    <h1 style="margin:0;font-size:22px">💸 M-Pesa Payout Disbursed!</h1>
+    <h1 style="margin:0;font-size:22px"> M-Pesa Payout Disbursed!</h1>
     <p style="margin:4px 0 0;font-size:13px;color:#dcfce7">SokoShamba Escrow Settlement Completed</p>
   </div>
   <div class="content">
@@ -607,7 +607,7 @@ export function generateFarmerPayoutEmail(order, payoutAmount) {
 
     <div style="text-align:center">
       <a class="btn" href="https://sokoshamba.co.ke/pages/farmer-dashboard.html">
-        📜 View Payout Ledger in Dashboard
+         View Payout Ledger in Dashboard
       </a>
     </div>
   </div>
@@ -676,21 +676,21 @@ export async function triggerOrderPlacementEmails(order) {
     sendNotificationEmail({
       type: 'buyer_receipt',
       to: buyerEmail,
-      subject: `🌿 SokoShamba Receipt: Order #${orderRef} Confirmed & Paid`,
+      subject: ` SokoShamba Receipt: Order #${orderRef} Confirmed & Paid`,
       order
     }),
     // 2. Farmer Alert
     sendNotificationEmail({
       type: 'farmer_order',
       to: farmerEmail,
-      subject: `🧑‍🌾 SokoShamba: New Harvest Order #${orderRef} (Prepare for Pickup)`,
+      subject: ` SokoShamba: New Harvest Order #${orderRef} (Prepare for Pickup)`,
       order
     }),
     // 3. Admin Operations & Dispatch Manifest
     sendNotificationEmail({
       type: 'admin_alert',
       to: adminEmail,
-      subject: `🚨 [DISPATCH MANIFEST] Order #${orderRef} — ${order.address?.town || 'Drop-off'}, ${order.address?.county || 'Kenya'} (${formatKES(order.total || 0)})`,
+      subject: ` [DISPATCH MANIFEST] Order #${orderRef} — ${order.address?.town || 'Drop-off'}, ${order.address?.county || 'Kenya'} (${formatKES(order.total || 0)})`,
       order
     })
   ]);
@@ -708,7 +708,7 @@ export async function triggerOrderDispatchedEmail(order) {
   return sendNotificationEmail({
     type: 'buyer_dispatch',
     to: buyerEmail,
-    subject: `🚚 SokoShamba: Order #${orderRef} Dispatched & En Route!`,
+    subject: ` SokoShamba: Order #${orderRef} Dispatched & En Route!`,
     order
   });
 }
@@ -723,7 +723,7 @@ export async function triggerOrderDeliveredEmail(order) {
   return sendNotificationEmail({
     type: 'buyer_delivered',
     to: buyerEmail,
-    subject: `🌾 SokoShamba: Order #${orderRef} Successfully Delivered!`,
+    subject: ` SokoShamba: Order #${orderRef} Successfully Delivered!`,
     order
   });
 }
@@ -738,7 +738,7 @@ export async function triggerFarmerPayoutEmail(order, payoutAmount) {
   return sendNotificationEmail({
     type: 'farmer_payout',
     to: farmerEmail,
-    subject: `💸 SokoShamba: Escrow Net Payout Released for Order #${orderRef}`,
+    subject: ` SokoShamba: Escrow Net Payout Released for Order #${orderRef}`,
     order,
     payoutAmount
   });

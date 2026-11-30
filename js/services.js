@@ -16,9 +16,9 @@ const TYPES = [
 
 const card = (s) => `
   <article class="service-card">
-    <div class="service-card__icon" aria-hidden="true">${s.emoji || '🧰'}</div>
+    <div class="service-card__icon" aria-hidden="true">${s.emoji || ''}</div>
     <h3 style="font-size:var(--fs-base)">${escapeHtml(s.name || s.title || 'Agri Service')}</h3>
-    <p class="small muted">${escapeHtml(s.provider || 'Verified Partner')} · 📍 ${escapeHtml(s.location || '')}, ${escapeHtml(s.county || 'Kenya')}</p>
+    <p class="small muted">${escapeHtml(s.provider || 'Verified Partner')} ·  ${escapeHtml(s.location || '')}, ${escapeHtml(s.county || 'Kenya')}</p>
     <p class="small" style="color:var(--ink-700)">${escapeHtml(String(s.description || '').slice(0, 110))}…</p>
     <div class="flex items-center justify-between wrap gap-2 mt-2">
       <span class="price" style="font-size:var(--fs-md)">${formatKES(s.price)} <small>/ ${escapeHtml(s.unit || 'day')}</small></span>
@@ -69,7 +69,7 @@ if (grid) {
     store.addService({
       id: 'svc-' + Date.now(), ...values, price: Number(values.price),
       provider: user?.fullName || 'Demo Provider', providerId: user?.id || 'demo',
-      rating: 0, verified: !!user?.verified, emoji: '🧰'
+      rating: 0, verified: !!user?.verified, emoji: ''
     });
     setButtonLoading(btn, false);
     form.reset();
@@ -95,15 +95,15 @@ if (detail) {
         <div class="flex gap-3 items-center mb-4">
           <div class="service-card__icon" aria-hidden="true">${s.emoji}</div>
           <div><h1 style="font-size:var(--fs-xl)">${escapeHtml(s.name)}</h1>
-            <p class="small muted">${escapeHtml(TYPES.find((t) => t[0] === s.type)?.[1] || s.type)} · 📍 ${escapeHtml(s.location)}, ${escapeHtml(s.county)}</p></div>
+            <p class="small muted">${escapeHtml(TYPES.find((t) => t[0] === s.type)?.[1] || s.type)} ·  ${escapeHtml(s.location)}, ${escapeHtml(s.county)}</p></div>
         </div>
         <p style="color:var(--ink-700)">${escapeHtml(s.description)}</p>
         <div class="divider"></div>
         <dl class="spec-list">
           <div><dt>Provider</dt><dd>${escapeHtml(s.provider)}</dd></div>
           <div><dt>Rate</dt><dd>${formatKES(s.price)} per ${escapeHtml(s.unit)}</dd></div>
-          <div><dt>Rating</dt><dd>${s.rating ? '⭐ ' + s.rating : 'New provider'}</dd></div>
-          <div><dt>Verification</dt><dd>${s.verified ? '✅ Verified provider' : '⚠️ Verification pending'}</dd></div>
+          <div><dt>Rating</dt><dd>${s.rating ? ' ' + s.rating : 'New provider'}</dd></div>
+          <div><dt>Verification</dt><dd>${s.verified ? ' Verified provider' : ' Verification pending'}</dd></div>
         </dl>
         <p class="small muted mt-4">Demo listing. Agree scope and payment terms directly with the provider before work begins.</p>
       </div>
@@ -136,7 +136,7 @@ if (detail) {
       setButtonLoading(btn, true, 'Sending…');
       const { data } = await services.book(s.id, values);
       setButtonLoading(btn, false);
-      qs('#bookResult').innerHTML = `<div class="alert alert--success"><span>✅</span><div>
+      qs('#bookResult').innerHTML = `<div class="alert alert--success"><span></span><div>
         <strong>Booking request recorded.</strong> Reference ${escapeHtml(data.reference)}.
         The provider is notified once the backend is connected.</div></div>`;
       toast('Booking request sent (demo).', 'success');

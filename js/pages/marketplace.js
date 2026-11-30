@@ -114,7 +114,7 @@ function renderSuggestions(q) {
            class="suggest-item" data-idx="${i}" role="option"
            style="display:flex;gap:10px;align-items:center;padding:9px 12px;text-decoration:none;color:inherit">
           <img src="${(p.images && p.images[0]) || ''}" alt="" loading="lazy"
-               data-emoji="${p.emoji || '🌿'}" data-label="${escapeHtml(p.name)}"
+               data-emoji="${p.emoji || ''}" data-label="${escapeHtml(p.name)}"
                style="width:40px;height:40px;object-fit:cover;border-radius:6px;flex:none;background:var(--ink-100)">
           <span style="flex:1;min-width:0">
             <span style="display:block;font-weight:650;font-size:14px">${highlight(p.name, q)}</span>
@@ -141,7 +141,7 @@ function renderSuggestions(q) {
       ${countyMatches.map((c) => `
         <button class="suggest-county" data-county="${escapeHtml(c)}"
           style="display:flex;gap:10px;align-items:center;width:100%;padding:9px 12px;text-align:left">
-          <span style="font-size:18px">📍</span>
+          <span style="font-size:18px"></span>
           <span style="font-size:14px">${highlight(c, q)}</span>
         </button>`).join('')}` : ''}
 
@@ -218,7 +218,7 @@ function activeChips() {
   if (state.verifiedOnly) chips.push({ label: 'Verified sellers', type: 'verified' });
   if (state.inStockOnly) chips.push({ label: 'In stock', type: 'stock' });
   qs('#activeChips').innerHTML = chips.map((c) =>
-    `<button class="chip active" data-chip="${c.type}" data-value="${c.value || ''}">${escapeHtml(c.label)} ✕</button>`).join('');
+    `<button class="chip active" data-chip="${c.type}" data-value="${c.value || ''}">${escapeHtml(c.label)} </button>`).join('');
 }
 
 /* ================================================================= LOAD */

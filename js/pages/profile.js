@@ -19,8 +19,8 @@ if (user) {
           <p class="muted small">${escapeHtml(type?.label || u.accountType)} · Joined ${formatDate(u.joined)}</p>
           <div class="flex gap-2 mt-3 wrap">
             ${u.verified ? '<span class="badge badge--green badge--verified">Verified account</span>' : '<span class="badge badge--warn">Verification pending</span>'}
-            ${u.rating ? `<span class="badge">⭐ ${u.rating}</span>` : ''}
-            <span class="badge badge--info">📍 ${escapeHtml(u.county || 'County not set')}</span>
+            ${u.rating ? `<span class="badge"> ${u.rating}</span>` : ''}
+            <span class="badge badge--info"> ${escapeHtml(u.county || 'County not set')}</span>
           </div>
         </div>
         <div>

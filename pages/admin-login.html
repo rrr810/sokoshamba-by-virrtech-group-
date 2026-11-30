@@ -63,7 +63,7 @@
           <label for="adminPassword">Admin Password <span class="req">*</span></label>
           <div class="input-group">
             <input class="input" id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required style="font-size:15px">
-            <button type="button" class="input-affix" data-toggle-password="adminPassword" aria-label="Show password">👁</button>
+            <button type="button" class="input-affix" data-toggle-password="adminPassword" aria-label="Show password"></button>
           </div>
         </div>
 
@@ -98,7 +98,7 @@
       if (!input) return;
       const show = input.type === 'password';
       input.type = show ? 'text' : 'password';
-      btn.textContent = show ? '🙈' : '👁';
+      btn.textContent = show ? '' : '';
     });
   });
 
@@ -134,7 +134,7 @@
         return;
       }
 
-      toast('Welcome to SokoShamba Admin Console 🛡️', 'success');
+      toast('Welcome to SokoShamba Admin Console ', 'success');
       const next = getParam('next') || 'admin.html';
       setTimeout(() => {
         window.location.href = next;

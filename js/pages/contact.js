@@ -32,7 +32,7 @@ form.addEventListener('submit', async (e) => {
   setButtonLoading(btn, false);
   const ref = 'SUP-' + Date.now().toString().slice(-6);
   store.pushNotification({ type: 'system', title: 'Support request received', body: `Reference ${ref} · ${values.topic}` });
-  qs('#contactResult').innerHTML = `<div class="alert alert--success"><span>✅</span><div>
+  qs('#contactResult').innerHTML = `<div class="alert alert--success"><span></span><div>
     <strong>Message received.</strong> Your reference is ${escapeHtml(ref)}. In production this is emailed to the support
     inbox through the automation service.</div></div>`;
   form.reset();

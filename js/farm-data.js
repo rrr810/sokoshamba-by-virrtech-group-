@@ -13,7 +13,7 @@
  */
 export const CROP_PROFILES = {
     maize: {
-      name: 'Maize (hybrid)', emoji: '🌾', unit: '90kg bag',
+      name: 'Maize (hybrid)', emoji: '', unit: '90kg bag',
       yieldRange: [12, 22, 35], priceRange: [3400, 4300, 5400],
       cycleDays: 150, seedRateKg: 10, seedCostPerKg: 465,
       npkPerAcre: { N: 60, P: 30, K: 15 },
@@ -22,7 +22,7 @@ export const CROP_PROFILES = {
       note: 'Yield swings hugely with rainfall at tasselling and weed control in the first 6 weeks.'
     },
     beans: {
-      name: 'Beans (Rosecoco)', emoji: '🫘', unit: '90kg bag',
+      name: 'Beans (Rosecoco)', emoji: '', unit: '90kg bag',
       yieldRange: [3, 6, 10], priceRange: [7500, 10000, 13500],
       cycleDays: 90, seedRateKg: 30, seedCostPerKg: 200,
       npkPerAcre: { N: 20, P: 40, K: 20 },
@@ -31,7 +31,7 @@ export const CROP_PROFILES = {
       note: 'Fixes nitrogen — a great rotation crop before maize.'
     },
     potato: {
-      name: 'Irish Potato (Shangi)', emoji: '🥔', unit: '50kg bag',
+      name: 'Irish Potato (Shangi)', emoji: '', unit: '50kg bag',
       yieldRange: [50, 85, 130], priceRange: [1800, 3000, 4500],
       cycleDays: 100, seedRateKg: 800, seedCostPerKg: 44,
       npkPerAcre: { N: 80, P: 60, K: 100 },
@@ -40,7 +40,7 @@ export const CROP_PROFILES = {
       note: 'Certified seed is the single biggest driver of yield. Recycled seed can halve output.'
     },
     tomato: {
-      name: 'Tomato (Anna F1)', emoji: '🍅', unit: 'crate (64kg)',
+      name: 'Tomato (Anna F1)', emoji: '', unit: 'crate (64kg)',
       yieldRange: [110, 200, 320], priceRange: [1800, 3200, 5500],
       cycleDays: 110, seedRateKg: 0.05, seedCostPerKg: 180000,
       npkPerAcre: { N: 100, P: 60, K: 120 },
@@ -49,7 +49,7 @@ export const CROP_PROFILES = {
       note: 'Highest reward, highest risk. Tuta absoluta and price crashes are the two killers.'
     },
     sukuma: {
-      name: 'Sukuma Wiki (kale)', emoji: '🥬', unit: 'bunch',
+      name: 'Sukuma Wiki (kale)', emoji: '', unit: 'bunch',
       yieldRange: [7000, 12000, 18000], priceRange: [20, 33, 50],
       cycleDays: 60, seedRateKg: 0.25, seedCostPerKg: 12000,
       npkPerAcre: { N: 90, P: 40, K: 50 },
@@ -58,7 +58,7 @@ export const CROP_PROFILES = {
       note: 'Harvest weekly for months. Staggered planting smooths your cash flow.'
     },
     onion: {
-      name: 'Onion (Red Creole)', emoji: '🧅', unit: '50kg bag',
+      name: 'Onion (Red Creole)', emoji: '', unit: '50kg bag',
       yieldRange: [80, 130, 200], priceRange: [2000, 3600, 6000],
       cycleDays: 150, seedRateKg: 2, seedCostPerKg: 6000,
       npkPerAcre: { N: 70, P: 50, K: 80 },
@@ -67,7 +67,7 @@ export const CROP_PROFILES = {
       note: 'Cures and stores well — you can hold stock and sell into a better market.'
     },
     greengram: {
-      name: 'Green Gram (Ndengu)', emoji: '🫛', unit: '90kg bag',
+      name: 'Green Gram (Ndengu)', emoji: '', unit: '90kg bag',
       yieldRange: [3, 5, 8], priceRange: [8000, 11500, 15000],
       cycleDays: 75, seedRateKg: 8, seedCostPerKg: 440,
       npkPerAcre: { N: 15, P: 30, K: 15 },
@@ -76,7 +76,7 @@ export const CROP_PROFILES = {
       note: 'Drought tolerant and short season. Ideal for ASAL counties.'
     },
     sorghum: {
-      name: 'Sorghum (Gadam)', emoji: '🌾', unit: '90kg bag',
+      name: 'Sorghum (Gadam)', emoji: '', unit: '90kg bag',
       yieldRange: [7, 12, 20], priceRange: [3200, 4300, 5500],
       cycleDays: 110, seedRateKg: 4, seedCostPerKg: 625,
       npkPerAcre: { N: 40, P: 20, K: 10 },
@@ -85,7 +85,7 @@ export const CROP_PROFILES = {
       note: 'Grows where maize fails. Contract with a brewery or miller before planting.'
     },
     wheat: {
-      name: 'Wheat', emoji: '🌾', unit: '90kg bag',
+      name: 'Wheat', emoji: '', unit: '90kg bag',
       yieldRange: [12, 20, 30], priceRange: [4200, 5100, 6200],
       cycleDays: 120, seedRateKg: 50, seedCostPerKg: 110,
       npkPerAcre: { N: 70, P: 40, K: 20 },
@@ -94,7 +94,7 @@ export const CROP_PROFILES = {
       note: 'Mechanised crop — economics only work above about 10 acres.'
     },
     cabbage: {
-      name: 'Cabbage', emoji: '🥬', unit: 'head',
+      name: 'Cabbage', emoji: '', unit: 'head',
       yieldRange: [12000, 18000, 26000], priceRange: [20, 35, 60],
       cycleDays: 95, seedRateKg: 0.15, seedCostPerKg: 90000,
       npkPerAcre: { N: 100, P: 50, K: 80 },
@@ -103,7 +103,7 @@ export const CROP_PROFILES = {
       note: 'Diamondback moth is the main pest. Prices crash when everyone harvests together.'
     },
     banana: {
-      name: 'Banana (tissue culture)', emoji: '🍌', unit: 'bunch',
+      name: 'Banana (tissue culture)', emoji: '', unit: 'bunch',
       yieldRange: [300, 450, 650], priceRange: [400, 700, 1100],
       cycleDays: 400, seedRateKg: 450, seedCostPerKg: 100,
       npkPerAcre: { N: 80, P: 30, K: 150 },
@@ -112,7 +112,7 @@ export const CROP_PROFILES = {
       note: 'Year one is investment. From year two the same plants keep producing.'
     },
     avocado: {
-      name: 'Hass Avocado', emoji: '🥑', unit: 'fruit',
+      name: 'Hass Avocado', emoji: '', unit: 'fruit',
       yieldRange: [3500, 6000, 10000], priceRange: [12, 25, 40],
       cycleDays: 1095, seedRateKg: 160, seedCostPerKg: 200,
       npkPerAcre: { N: 60, P: 30, K: 90 },
@@ -152,7 +152,7 @@ export const CROP_PROFILES = {
   /* ======================================================= FEED DATA */
   export const LIVESTOCK_FEED = {
     dairy: {
-      name: 'Dairy cow', emoji: '🐄',
+      name: 'Dairy cow', emoji: '',
       bodyWeightKg: 450,
       dmIntakePct: 0.031,
       concentratePerLitre: 0.4,
@@ -167,7 +167,7 @@ export const CROP_PROFILES = {
       ]
     },
     layers: {
-      name: 'Layer chicken', emoji: '🥚',
+      name: 'Layer chicken', emoji: '',
       feedPerBirdPerDay: 0.115,
       eggsPerBirdPerYear: 280,
       feeds: [
@@ -175,7 +175,7 @@ export const CROP_PROFILES = {
       ]
     },
     broilers: {
-      name: 'Broiler chicken', emoji: '🐔',
+      name: 'Broiler chicken', emoji: '',
       feedPerBirdTotal: 4.2,
       daysToMarket: 42,
       feeds: [
@@ -184,7 +184,7 @@ export const CROP_PROFILES = {
       ]
     },
     kienyeji: {
-      name: 'Improved kienyeji', emoji: '🐓',
+      name: 'Improved kienyeji', emoji: '',
       feedPerBirdPerDay: 0.075,
       daysToMarket: 150,
       feeds: [
@@ -192,7 +192,7 @@ export const CROP_PROFILES = {
       ]
     },
     goat: {
-      name: 'Dairy goat', emoji: '🐐',
+      name: 'Dairy goat', emoji: '',
       bodyWeightKg: 50,
       dmIntakePct: 0.035,
       feeds: [

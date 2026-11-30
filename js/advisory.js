@@ -12,7 +12,7 @@ const card = (a) => {
   return `
   <article class="article-card">
     <a href="article.html?id=${encodeURIComponent(a.id)}" aria-label="Read ${escapeHtml(a.title)}">
-      <img src="${a.image}" alt="" loading="lazy" data-emoji="📚" data-label="${escapeHtml(a.category)}"></a>
+      <img src="${a.image}" alt="" loading="lazy" data-emoji="" data-label="${escapeHtml(a.category)}"></a>
     <div class="article-card__body">
       <span class="badge badge--green">${escapeHtml(a.category)}</span>
       <h3><a href="article.html?id=${encodeURIComponent(a.id)}" style="color:inherit">${escapeHtml(a.title)}</a></h3>
@@ -20,7 +20,7 @@ const card = (a) => {
       <div class="flex items-center justify-between mt-auto pt-3">
         <span class="small muted">${formatDate(a.date)} · ${a.read} min read</span>
         <button class="btn btn--ghost btn--sm" data-save-article="${a.id}" aria-pressed="${saved}"
-          aria-label="${saved ? 'Remove from saved articles' : 'Save article'}">${saved ? '♥' : '♡'}</button>
+          aria-label="${saved ? 'Remove from saved articles' : 'Save article'}">${saved ? '' : ''}</button>
       </div>
     </div>
   </article>`;
@@ -72,7 +72,7 @@ if (grid) {
     const btn = e.target.closest('[data-save-article]');
     if (!btn) return;
     const now = store.toggleSavedArticle(btn.dataset.saveArticle);
-    btn.textContent = now ? '♥' : '♡';
+    btn.textContent = now ? '' : '';
     btn.setAttribute('aria-pressed', String(now));
     toast(now ? 'Article saved.' : 'Article removed from saved list.', 'success');
     if (savedOnly) load();
@@ -97,13 +97,13 @@ if (reader) {
         <h1 class="mt-3">${escapeHtml(a.title)}</h1>
         <p class="muted small mt-2">By ${escapeHtml(a.author)} · ${formatDate(a.date)} · ${a.read} min read</p>
         <div class="flex gap-2 mt-4">
-          <button class="btn btn--outline btn--sm" id="saveArticle" aria-pressed="${saved}">${saved ? '♥ Saved' : '♡ Save article'}</button>
-          <button class="btn btn--outline btn--sm" id="printArticle">🖨 Print</button>
+          <button class="btn btn--outline btn--sm" id="saveArticle" aria-pressed="${saved}">${saved ? ' Saved' : ' Save article'}</button>
+          <button class="btn btn--outline btn--sm" id="printArticle"> Print</button>
           <a class="btn btn--ghost btn--sm" href="advisory.html">← All articles</a>
         </div>
       </header>
       <img src="${a.image}" alt="" style="border-radius:var(--radius-lg);max-height:420px;object-fit:cover;width:100%"
-        data-emoji="📚" data-label="${escapeHtml(a.category)}">
+        data-emoji="" data-label="${escapeHtml(a.category)}">
       <div class="article-body mt-5">${a.body}</div>
       <div class="card card--pad mt-6" style="max-width:760px;background:var(--green-50);border-color:var(--green-100)">
         <h3 style="font-size:var(--fs-base)">Put this into practice</h3>
@@ -116,7 +116,7 @@ if (reader) {
 
     qs('#saveArticle').addEventListener('click', (e) => {
       const now = store.toggleSavedArticle(a.id);
-      e.currentTarget.textContent = now ? '♥ Saved' : '♡ Save article';
+      e.currentTarget.textContent = now ? ' Saved' : ' Save article';
       e.currentTarget.setAttribute('aria-pressed', String(now));
       toast(now ? 'Article saved to your list.' : 'Article removed.', 'success');
     });

@@ -36,8 +36,8 @@ function buildSelects() {
   if (cropEl) {
     cropEl.innerHTML = `<option value="">Choose a crop…</option>` +
       Object.entries(CROP_PROFILES)
-        .map(([id, c]) => `<option value="${id}">${c.emoji || '🌿'} ${escapeHtml(c.name)}</option>`).join('') +
-      `<option value="custom">✏️ Something else (enter manually)</option>`;
+        .map(([id, c]) => `<option value="${id}">${c.emoji || ''} ${escapeHtml(c.name)}</option>`).join('') +
+      `<option value="custom"> Something else (enter manually)</option>`;
   }
 
   if (countyEl) {
@@ -75,7 +75,7 @@ function applyCropDefaults(cropId) {
   if (hint) {
     hint.innerHTML = `
       <div class="alert alert--info">
-        <span aria-hidden="true">${c.emoji || '🌱'}</span>
+        <span aria-hidden="true">${c.emoji || ''}</span>
         <div><strong>${escapeHtml(c.name)}</strong> — ${escapeHtml(c.note || '')}<br>
         <span class="small">Typical yield ${c.yieldRange?.[0] || 0}–${c.yieldRange?.[2] || 0} ${escapeHtml(c.unit || 'unit')}/acre ·
         farmgate ${formatKES(c.priceRange?.[0] || 0)}–${formatKES(c.priceRange?.[2] || 0)}
@@ -164,7 +164,7 @@ function render(v, r) {
         </p>
       </div>
 
-      <h3 style="font-size:var(--fs-base)" class="mt-5 mb-2">📊 Three Seasonal Scenarios</h3>
+      <h3 style="font-size:var(--fs-base)" class="mt-5 mb-2"> Three Seasonal Scenarios</h3>
       <div class="table-wrap">
         <table class="data" style="min-width:auto">
           <thead><tr><th>Seasonal Scenario</th><th>Yield</th><th>Farmgate Price</th><th>Gross Revenue</th><th>Net Profit</th></tr></thead>
@@ -186,7 +186,7 @@ function render(v, r) {
       </div>
       <p class="small muted mt-2">1. <strong>Poor Season</strong> (65% yield, 82% price). 2. <strong>Average Season</strong> (normal expected outcome). 3. <strong>Good Season</strong> (130% yield, 118% price).</p>
 
-      <h3 style="font-size:var(--fs-base)" class="mt-5 mb-2">🔑 Key Economic Indicators</h3>
+      <h3 style="font-size:var(--fs-base)" class="mt-5 mb-2"> Key Economic Indicators</h3>
       <div class="result-row"><span>Total Production Cost</span><strong>${formatKES(r.totalCost)}</strong></div>
       <div class="result-row"><span>Cost per Acre</span><strong>${formatKES(r.perAcre)}</strong></div>
       <div class="result-row"><span>Expected Total Harvest Yield</span><strong>${formatNumber(r.totalYield)} ${escapeHtml(r.unit)}</strong></div>
@@ -195,7 +195,7 @@ function render(v, r) {
       <div class="result-row"><span>Break-Even Minimum Yield</span><strong>${formatNumber(Math.round(r.breakEvenYield))} ${escapeHtml(r.unit)}</strong></div>
 
       <div class="alert ${loss ? 'alert--warn' : 'alert--success'} mt-4">
-        <span aria-hidden="true">${loss ? '⚠️' : '✅'}</span>
+        <span aria-hidden="true">${loss ? '' : ''}</span>
         <div>${loss
           ? `At ${formatKES(r.price)} per ${escapeHtml(r.unit)} this enterprise does not cover full operational costs.
              You need at least <strong>${formatKES(r.costPerUnit)}</strong> per ${escapeHtml(r.unit)},
@@ -204,12 +204,12 @@ function render(v, r) {
              Selling at ${formatKES(r.price)} gives you
              <strong>${formatKES(r.price - r.costPerUnit)}</strong> margin per ${escapeHtml(r.unit)}.`}
           ${r.results.poor.profit < 0 && !loss
-            ? `<br><br>⚠️ <strong>Risk Advisory:</strong> In a poor drought/pest season, you would lose
+            ? `<br><br> <strong>Risk Advisory:</strong> In a poor drought/pest season, you would lose
                ${formatKES(Math.abs(r.results.poor.profit))}. Ensure you have crop protection buffer.` : ''}
         </div>
       </div>
 
-      <h3 style="font-size:var(--fs-base)" class="mt-5 mb-3">💰 Where Your Money Goes (Itemized Costs)</h3>
+      <h3 style="font-size:var(--fs-base)" class="mt-5 mb-3"> Where Your Money Goes (Itemized Costs)</h3>
       ${r.breakdown.map((b) => `
         <div class="mb-3">
           <div class="flex justify-between small">
@@ -222,7 +222,7 @@ function render(v, r) {
 
       ${r.zone ? `
         <div class="alert alert--info mt-4">
-          <span aria-hidden="true">📍</span>
+          <span aria-hidden="true"></span>
           <div><strong>${escapeHtml(v.county)}</strong> — ${escapeHtml(r.zone.zone)},
             ${escapeHtml(r.zone.rain)} rainfall zone. Yields adjusted by
             ${Math.round(r.regionMult * 100)}% for this regional ecology.<br>
@@ -230,10 +230,10 @@ function render(v, r) {
         </div>` : ''}
 
       <div class="flex gap-2 mt-5 wrap">
-        <a class="btn btn--primary btn--sm" href="${page('marketplace.html')}?category=seeds">🛒 Buy Certified Seeds</a>
-        <a class="btn btn--primary btn--sm" href="${page('marketplace.html')}?category=fertilizer">🧪 Buy Fertilizer</a>
-        <a class="btn btn--outline btn--sm" href="${page('market-prices.html')}">📈 Market Prices</a>
-        <a class="btn btn--outline btn--sm" href="${page('start-farming.html')}">🌱 Start Farming Plan</a>
+        <a class="btn btn--primary btn--sm" href="${page('marketplace.html')}?category=seeds"> Buy Certified Seeds</a>
+        <a class="btn btn--primary btn--sm" href="${page('marketplace.html')}?category=fertilizer"> Buy Fertilizer</a>
+        <a class="btn btn--outline btn--sm" href="${page('market-prices.html')}"> Market Prices</a>
+        <a class="btn btn--outline btn--sm" href="${page('start-farming.html')}"> Start Farming Plan</a>
       </div>
 
       <p class="small muted mt-5">Calculated on SokoShamba by VirrTech. Figures exclude land leasing and unpaid family labour unless specified.</p>
@@ -244,7 +244,7 @@ function render(v, r) {
 function placeholder() {
   return `<div class="card card--pad">
     <div class="state" style="padding:32px 8px">
-      <div class="state__icon" aria-hidden="true">🧮</div>
+      <div class="state__icon" aria-hidden="true"></div>
       <h3>Your economic calculation will appear here</h3>
       <p>Pick a crop, enter your county and land size, then click <strong>Calculate</strong>.
         You'll receive three seasonal scenarios, break-even price analysis, and itemized costings.</p>
@@ -299,7 +299,7 @@ form?.addEventListener('submit', (e) => {
   const r = compute(values);
   render(values, r);
   write(KEYS.calculator, values);
-  toast('Farm cost calculation complete! 🧮', 'success');
+  toast('Farm cost calculation complete! ', 'success');
   if (window.matchMedia('(max-width: 1080px)').matches) {
     resultMount?.scrollIntoView({ behavior: 'smooth' });
   }

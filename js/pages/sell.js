@@ -36,7 +36,7 @@ if (user) {
     if (p > 0) {
       const comm = calculateFarmerCommission(p);
       const net = calculateFarmerPayout(p);
-      txt.innerHTML = `Selling Price: <strong>${formatKES(p)}</strong> · SokoShamba Commission (5%): <span style="color:var(--danger-600);font-weight:600">-${formatKES(comm)}</span> ➔ <strong>Your Net Payout: <span style="color:var(--green-800);font-size:1.05rem">${formatKES(net)}</span></strong> (per unit upon sale).`;
+      txt.innerHTML = `Selling Price: <strong>${formatKES(p)}</strong> · SokoShamba Commission (5%): <span style="color:var(--danger-600);font-weight:600">-${formatKES(comm)}</span>  <strong>Your Net Payout: <span style="color:var(--green-800);font-size:1.05rem">${formatKES(net)}</span></strong> (per unit upon sale).`;
     } else {
       txt.textContent = 'Enter a selling price to see SokoShamba\'s 5% commission and your exact net payout.';
     }
@@ -52,7 +52,7 @@ if (user) {
   const drawThumbs = () => {
     thumbs.innerHTML = images.map((src, i) => `
       <div class="thumb"><img src="${src}" alt="Product image ${i + 1} preview">
-      <button type="button" data-remove-img="${i}" aria-label="Remove image ${i + 1}">✕</button></div>`).join('');
+      <button type="button" data-remove-img="${i}" aria-label="Remove image ${i + 1}"></button></div>`).join('');
   };
 
   const addFiles = (files) => {
@@ -106,7 +106,7 @@ if (user) {
     delivery: values.delivery,
     contactPreference: values.contact,
     images: images.length ? images : [''],
-    emoji: CATEGORIES.find((c) => c.id === values.category)?.icon || '🌿'
+    emoji: CATEGORIES.find((c) => c.id === values.category)?.icon || ''
   });
 
   /* ------------------------------------------------------------ submit */
@@ -122,7 +122,7 @@ if (user) {
     if (res.error) return toast(res.error.message, 'error');
     store.pushNotification({ type: 'listing', title: editingId ? 'Listing updated' : 'Listing published', body: `${payload.name} is live on the marketplace.` });
     toast(editingId ? 'Listing updated successfully.' : 'Listing published successfully.', 'success');
-    qs('#formAlert').innerHTML = `<div class="alert alert--success"><span>✅</span><div><strong>${escapeHtml(payload.name)}</strong> is live.
+    qs('#formAlert').innerHTML = `<div class="alert alert--success"><div><strong>${escapeHtml(payload.name)}</strong> is live.
       <a href="product.html?id=${encodeURIComponent(res.data.id)}">View listing</a></div></div>`;
     form.reset(); images = []; drawThumbs(); editingId = null;
     qs('#pageTitle').textContent = 'List a product';
@@ -148,7 +148,7 @@ if (user) {
           <small>Saved ${new Date(d.savedAt).toLocaleString('en-KE')}</small></div>
         <div class="flex gap-2">
           <button class="btn btn--outline btn--sm" data-load-draft="${d.id}">Load</button>
-          <button class="btn btn--ghost btn--sm" data-del-draft="${d.id}" style="color:var(--danger-600)">✕</button>
+          <button class="btn btn--ghost btn--sm" data-del-draft="${d.id}" style="color:var(--danger-600)"></button>
         </div>
       </div>`).join('') : '<p class="small muted">No saved drafts. Use “Save as draft” to keep a listing for later.</p>';
   }
@@ -179,7 +179,7 @@ if (user) {
     }
     mount.innerHTML = data.map((p) => `
       <div class="list-row">
-        <img class="list-row__img" src="${p.images?.[0] || ''}" alt="" loading="lazy" data-emoji="${p.emoji || '🌿'}" data-label="${escapeHtml(p.name)}">
+        <img class="list-row__img" src="${p.images?.[0] || ''}" alt="" loading="lazy" data-emoji="${p.emoji || ''}" data-label="${escapeHtml(p.name)}">
         <div class="list-row__main"><strong>${escapeHtml(p.name)}</strong>
           <small>${formatKES(p.price)} / ${escapeHtml(p.unit)} · ${p.quantity} left</small></div>
         <div class="flex gap-2">

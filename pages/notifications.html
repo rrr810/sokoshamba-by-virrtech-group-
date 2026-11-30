@@ -41,7 +41,7 @@
   import { store } from '../js/state.js';
   import { qs, escapeHtml, timeAgo, toast } from '../js/ui.js';
 
-  const NOTIF_ICONS = { order: '📦', payment: '💳', message: '💬', listing: '🏷️', system: '⚙️' };
+  const NOTIF_ICONS = { order: '', payment: '', message: '', listing: '', system: '' };
 
   function render() {
     const list = store.getNotifications();
@@ -51,7 +51,7 @@
     if (!list.length) {
       mount.innerHTML = `
         <div class="card card--pad text-center">
-          <div style="font-size:2.5rem" aria-hidden="true">🔔</div>
+          <div style="font-size:2.5rem" aria-hidden="true"></div>
           <h3 class="mt-2">No notifications yet</h3>
           <p class="muted small mt-1">When you place orders or updates occur, they will appear here.</p>
         </div>`;
@@ -60,7 +60,7 @@
 
     mount.innerHTML = list.map((n) => `
       <article class="card card--pad notif-card ${n.read ? '' : 'unread'}" style="display:flex;gap:14px;align-items:flex-start;${n.read ? '' : 'border-left:4px solid var(--green-600);background:#f0fdf4'}">
-        <span style="font-size:1.8rem" aria-hidden="true">${NOTIF_ICONS[n.type] || '🔔'}</span>
+        <span style="font-size:1.8rem" aria-hidden="true">${NOTIF_ICONS[n.type] || ''}</span>
         <div style="flex:1">
           <div class="flex justify-between items-center wrap gap-2">
             <strong>${escapeHtml(n.title)}</strong>

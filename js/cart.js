@@ -27,7 +27,7 @@ export const cart = {
       sellerId: product.sellerId || product.seller_id || null,
       county: product.county || 'Uasin Gishu',
       location: product.location || 'Eldoret',
-      emoji: product.emoji || '🌿', max: product.quantity || 9999
+      emoji: product.emoji || '', max: product.quantity || 9999
     });
     store.setCart(items);
     return { ok: true, message: `${product.name} added to cart.` };
