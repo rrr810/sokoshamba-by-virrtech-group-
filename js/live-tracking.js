@@ -138,7 +138,8 @@ function shell() {
 
 export function mountLiveTracking(el, opts = {}) {
   if (!el) return null;
-  const { sb, orderId, jobId, reference, apiBase = '/api/order-track', onData } = opts;
+  const { orderId, jobId, reference, apiBase = '/api/order-track', onData } = opts;
+  let sb = opts.sb || null;
 
   let feed = null;
   let channel = null;
@@ -315,6 +316,13 @@ export function mountLiveTracking(el, opts = {}) {
   if (sb && (isUuid(jobId) || isUuid(orderId))) setTimeout(load, 900);
 
   return {
+    // Attach a Supabase session after the card is already on screen (buyers log in
+    // asynchronously; the API feed keeps working in the meantime).
+    attach(client) {
+      if (!client || sb) return;
+      sb = client;
+      if (isUuid(jobId) || isUuid(orderId)) load();
+    },
     refresh: () => {
       loadViaApi();
       if (sb && (isUuid(jobId) || isUuid(orderId))) load();

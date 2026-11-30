@@ -148,8 +148,6 @@ async function startLiveTracking(order) {
     return;
   }
 
-  const sb = await getSupabase().catch(() => null);
-
   if (tracker) { try { tracker.stop(); } catch (_) {} }
   trackerRef = ref;
   card.hidden = true;
@@ -157,12 +155,14 @@ async function startLiveTracking(order) {
   // The card reveals itself as soon as the tracker has real transport data,
   // so orders fulfilled at the depot never show an empty map.
   tracker = mountLiveTracking(card, {
-    sb,
     orderId: order.id,
     reference: ref,
     apiBase: '/api/order-track',
     onData: () => { card.hidden = false; }
   });
+
+  // Upgrade to authenticated realtime as soon as the session is available.
+  getSupabase().then((sb) => { if (sb && tracker) tracker.attach(sb); }).catch(() => {});
 }
 
  function renderOrder(o) {
