@@ -134,10 +134,20 @@
 
 /* ============================================ LIVE DELIVERY TRACKING */
 let tracker = null;
+let trackerRef = null;
 
 async function startLiveTracking(order) {
   const card = document.getElementById('liveTrackingCard');
   if (!card || !order) return;
+
+  const ref = order.reference || order.id;
+
+  // The order page re-syncs every few seconds; never remount a running tracker.
+  if (tracker && trackerRef === ref) {
+    card.hidden = false;
+    tracker.refresh();
+    return;
+  }
 
   const sb = await getSupabase().catch(() => null);
 
@@ -153,6 +163,7 @@ async function startLiveTracking(order) {
   card.hidden = false;
 
   if (tracker) { try { tracker.stop(); } catch (_) {} }
+  trackerRef = ref;
   tracker = mountLiveTracking(card, {
     sb,
     orderId: order.id,
