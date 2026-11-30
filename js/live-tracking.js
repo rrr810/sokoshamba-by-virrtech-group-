@@ -218,10 +218,13 @@ export function mountLiveTracking(el, opts = {}) {
     $('ltSub').textContent = `${feed.pickup_county || 'Farm'} → ${feed.dropoff_county || 'Buyer'}${feed.reference ? ' · ' + feed.reference : ''}`;
   }
 
+  const isUuid = (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || ''));
+
   async function load() {
     if (!sb) return;
-    const q = sb.from('order_track_feed').select('*').limit(1);
-    const { data, error } = jobId ? await q.eq('job_id', jobId) : await q.eq('order_id', orderId);
+    const key = isUuid(jobId) ? ['job_id', jobId] : (isUuid(orderId) ? ['order_id', orderId] : null);
+    if (!key) return; // references only work through the public API
+    const { data, error } = await sb.from('order_track_feed').select('*').limit(1).eq(key[0], key[1]);
     if (error) { console.warn('[tracking]', error.message); return; }
     if (data && data[0]) {
       feed = { ...data[0], pickup_location: data[0].pickup_location, dropoff_location: data[0].dropoff_location };
@@ -303,15 +306,15 @@ export function mountLiveTracking(el, opts = {}) {
   // adds realtime columns when the visitor is a party to the order.
   loadViaApi();
   poll = setInterval(() => {
-    if (sb && (jobId || orderId)) load();
+    if (sb && (isUuid(jobId) || isUuid(orderId))) load();
     loadViaApi();
   }, 12000);
-  if (sb && (jobId || orderId)) setTimeout(load, 900);
+  if (sb && (isUuid(jobId) || isUuid(orderId))) setTimeout(load, 900);
 
   return {
     refresh: () => {
       loadViaApi();
-      if (sb && (jobId || orderId)) load();
+      if (sb && (isUuid(jobId) || isUuid(orderId))) load();
     },
     stop() {
       stopped = true;

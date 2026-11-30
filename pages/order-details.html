@@ -159,6 +159,7 @@ async function startLiveTracking(order) {
     reference: order.reference || order.id,
     apiBase: '/api/order-track'
   });
+  card.hidden = false;
 }
 
  function renderOrder(o) {
