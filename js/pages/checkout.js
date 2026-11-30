@@ -8,6 +8,7 @@ import { store } from '../state.js';
 import { COUNTIES, PAYSTACK, APP, MPESA } from '../config.js';
 import { rules, validateForm, liveValidate, normalizePhone } from '../validation.js';
 import { calculateDelivery, calculateOrderFinancials, estimateCargoWeight, getRecommendedVehicle, formatKES } from '../pricing.js';
+import { estimateRouteKm } from '../geo.js';
 import { triggerOrderPlacementEmails } from '../email.js';
 import { getSupabase } from '../supabase-client.js';
 import { qs, escapeHtml, toast, setButtonLoading, refreshHeaderBadges } from '../ui.js';
@@ -27,14 +28,18 @@ let deliveryOpts = { vehicle: null, distanceKm: 15, weightKg: 10 };
 const stepEl = qs('#checkoutStep');
 
 /* ----------------------------------------------------------- Distance Matrix */
-function estimateDistance(fromCounty, toCounty) {
- if (!fromCounty || !toCounty) return 15;
- const f = fromCounty.toLowerCase().trim();
- const t = toCounty.toLowerCase().trim();
+function estimateDistance(fromCounty, toCounty, fromPlace, toPlace) {
+  // 1) Real coordinates from the county/town table (road distance, 1.25x straight line)
+  const route = estimateRouteKm(fromPlace || fromCounty, fromCounty, toPlace || toCounty, toCounty);
+  if (route && route.km) return route.km;
 
- if (f === t) return 8;
+  // 2) Known Kenyan transport corridors
+  if (!fromCounty || !toCounty) return 15;
+  const f = fromCounty.toLowerCase().trim();
+  const t = toCounty.toLowerCase().trim();
+  if (f === t) return 8;
 
- const corridors = {
+  const corridors = {
     'uasin gishu-nairobi': 315, 'nairobi-uasin gishu': 315,
     'uasin gishu-nakuru': 155, 'nakuru-uasin gishu': 155,
     'uasin gishu-kisumu': 110, 'kisumu-uasin gishu': 110,
@@ -47,11 +52,9 @@ function estimateDistance(fromCounty, toCounty) {
     'mombasa-nairobi': 485, 'nairobi-mombasa': 485,
     'uasin gishu-mombasa': 800, 'mombasa-uasin gishu': 800,
     'nakuru-mombasa': 650, 'mombasa-nakuru': 650,
-    'kisumu-mombasa': 900, 'mombasa-kisumu': 900,
+    'kisumu-mombasa': 900, 'mombasa-kisumu': 900
   };
-
- const key = `${f}-${t}`;
- return corridors[key] || 45;
+  return corridors[`${f}-${t}`] || 45;
 }
 
 /**
@@ -136,7 +139,7 @@ function deliveryStep() {
  const sellerTown = items[0]?.location || 'Eldoret';
 
  deliveryOpts.weightKg = estimateCargoWeight(items);
- deliveryOpts.distanceKm = estimateDistance(primaryOrigin, d.county || primaryOrigin);
+ deliveryOpts.distanceKm = estimateDistance(primaryOrigin, d.county || primaryOrigin, sellerTown, d.town || d.county);
 
  const initialEmail = d.email || user?.email || '';
 

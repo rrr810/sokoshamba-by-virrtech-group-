@@ -43,6 +43,8 @@
  import { getSupabase } from '../js/supabase-client.js';
  import { estimateCargoWeight, getRecommendedVehicle } from '../js/pricing.js';
  import { formatKES, formatNumber, formatDate, escapeHtml, toast, confirmDialog, getParam } from '../js/ui.js';
+ import { coordsFor, haversineKm, progressAlongRoute, estimateEta, formatEta } from '../js/geo.js';
+ import { renderRouteMap, subscribeJobLocation } from '../js/live-map.js';
 
  const container = document.getElementById('orderContainer');
  let currentOrder = null;
@@ -95,6 +97,109 @@
 
  currentOrder = o;
  renderOrder(o);
+ startLiveTracking(o);
+  }
+
+/* ============================================ LIVE DELIVERY TRACKING */
+let trackingUnsub = null;
+
+async function startLiveTracking(order) {
+  const card = document.getElementById('liveTrackingCard');
+  const mapEl = document.getElementById('routeMap');
+  if (!card || !mapEl) return;
+  if (!order || !order.reference) return;
+
+  const pill = document.getElementById('trackStatusPill');
+  const vehicleEl = document.getElementById('trackVehicle');
+  const remainEl = document.getElementById('trackRemaining');
+  const etaEl = document.getElementById('trackEta');
+  const riderLine = document.getElementById('trackRiderLine');
+
+  let data = null;
+  try {
+    const res = await fetch(`/api/order-track?ref=${encodeURIComponent(order.reference)}`);
+    data = await res.json();
+  } catch (e) {
+    console.warn('[tracking] fetch failed', e);
+    return;
+  }
+  if (!data || !data.ok || !data.transport) return; // nothing to track yet
+  card.hidden = false;
+
+  const origin = coordsFor(data.transport.originTown, data.transport.originCounty) ||
+                 coordsFor(null, data.transport.originCounty);
+  const dest = coordsFor(data.destination?.town, data.destination?.county) ||
+               coordsFor(null, data.destination?.county);
+
+  const paint = (live, transport) => {
+    const t = transport || data.transport;
+    const current = live ? { lat: live.lat, lng: live.lng } : null;
+    const totalKm = origin && dest ? haversineKm(origin, dest) : (t.distanceKm || 0);
+    const remaining = current && dest ? haversineKm(current, dest) : totalKm;
+
+    renderRouteMap(mapEl, {
+      origin, dest, current,
+      originLabel: t.originTown || t.originCounty || 'Farm depot',
+      destLabel: data.destination?.town || data.destination?.county || 'Delivery point',
+      riderLabel: data.rider ? data.rider.firstName : 'Rider',
+      height: 300
+    });
+
+    if (vehicleEl) vehicleEl.textContent = t.vehicle || '—';
+    if (remainEl) remainEl.textContent = totalKm ? `${Math.round(remaining)} km` : '—';
+    if (etaEl) etaEl.textContent = current
+      ? formatEta(live?.etaMinutes || estimateEta(remaining, live?.speedKmh || 35))
+      : (t.status === 'delivered' ? 'Delivered' : 'On schedule');
+
+    if (pill) {
+      const map = {
+        available: ['Preparing dispatch', 'badge--warn'],
+        accepted: ['Rider heading to farm', 'badge--info'],
+        picked_up: ['In transit to you', 'badge--info'],
+        out_for_delivery: ['In transit to you', 'badge--info'],
+        delivered: ['Delivered', 'badge--green'],
+        confirmed: ['Completed', 'badge--green']
+      };
+      const [label, cls] = map[t.status] || ['In progress', 'badge--info'];
+      pill.className = 'badge ' + cls;
+      pill.textContent = label;
+    }
+
+    if (riderLine && data.rider) {
+      const etaText = current ? formatEta(live?.etaMinutes || estimateEta(remaining, live?.speedKmh || 35)) : null;
+      riderLine.innerHTML = `Transport: <strong>${escapeHtml(data.rider.firstName)}</strong>`
+        + ` · ${escapeHtml(data.rider.vehicle || t.vehicle || '')}`
+        + (data.rider.rating ? ` · rated ${Number(data.rider.rating).toFixed(1)}/5` : '')
+        + (etaText ? ` · arrival in about <strong>${etaText}</strong>` : '')
+        + '. SokoShamba operations will call you at the gate.';
+    }
+  };
+
+  paint(data.live, data.transport);
+
+  if (trackingUnsub) { try { trackingUnsub(); } catch(_) {} }
+  try {
+    const sb = await getSupabase();
+    if (sb) {
+      // find the job id through the public endpoint response chain
+      const jobRows = await sb.from('delivery_jobs').select('id')
+        .eq('order_id', order.id || order.reference).limit(1);
+      const jobId = jobRows?.data?.[0]?.id;
+      if (jobId) {
+        trackingUnsub = subscribeJobLocation(sb, jobId, (fix) => paint(fix, data.transport));
+      }
+    }
+  } catch (e) { console.warn('[tracking] realtime note', e); }
+
+  // Public polling keeps guest buyers live even without a Supabase session
+  if (window.__trackPoll) clearInterval(window.__trackPoll);
+  window.__trackPoll = setInterval(async () => {
+    try {
+      const r = await fetch(`/api/order-track?ref=${encodeURIComponent(order.reference)}`);
+      const d = await r.json();
+      if (d && d.ok) paint(d.live, d.transport);
+    } catch (_) {}
+  }, 30000);
   }
 
  function renderOrder(o) {
@@ -134,6 +239,25 @@
           <span class="badge badge--green" style="font-size:12px;padding:6px 14px"> Escrow Secured</span>
         </div>
       </div>
+
+      <!-- LIVE DELIVERY TRACKING -->
+      <section class="card mb-5" id="liveTrackingCard" hidden>
+        <div class="card__head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2 style="margin:0;font-size:var(--fs-md)">Live Delivery Tracking</h2>
+          <span id="trackStatusPill" class="badge badge--info">Preparing</span>
+        </div>
+        <div class="card__body">
+          <div id="routeMap"></div>
+          <div class="grid-3 gap-3 mt-4" id="trackStats">
+            <div class="stat"><p class="stat__label">Transport</p><p class="stat__value" id="trackVehicle" style="font-size:var(--fs-md)">—</p></div>
+            <div class="stat"><p class="stat__label">Distance Left</p><p class="stat__value" id="trackRemaining" style="font-size:var(--fs-md)">—</p></div>
+            <div class="stat"><p class="stat__label">Estimated Arrival</p><p class="stat__value" id="trackEta" style="font-size:var(--fs-md)">—</p></div>
+          </div>
+          <p class="small muted mt-3" id="trackRiderLine" style="margin-bottom:0">
+            Your rider's exact phone number stays private. SokoShamba operations will call you when the produce is at your gate.
+          </p>
+        </div>
+      </section>
 
       <!-- CUSTOMER PRIVACY & ORIGIN BANNER -->
       <section class="card card--pad mb-5" style="border:1.5px solid var(--green-600);background:#f0fdf4">

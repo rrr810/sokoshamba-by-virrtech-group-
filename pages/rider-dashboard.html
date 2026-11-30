@@ -35,6 +35,7 @@
   import { getSupabase } from '../js/supabase-client.js';
   import { formatKES, formatDate, escapeHtml, toast, confirmDialog } from '../js/ui.js';
   import { getAccessToken } from '../js/guards.js';
+  import { getCurrentPosition, watchPosition, coordsFor, haversineKm, progressAlongRoute, estimateEta, formatEta } from '../js/geo.js';
 
   const root = document.getElementById('riderRoot');
   const user = store.getUser();
@@ -43,8 +44,7 @@
   // Redirect if not logged in
   if (!user) {
     root.innerHTML = `<div class="card card--pad text-center" style="padding:48px">
-      <div style="font-size:3rem">🔒</div>
-      <h2>Sign in required</h2>
+            <h2>Sign in required</h2>
       <p class="muted">Log in as a Rider to access the Logistics Hub.</p>
       <a class="btn btn--primary mt-3" href="login.html">Sign In →</a>
     </div>`;
@@ -57,7 +57,7 @@
       const accessToken = await getAccessToken();
       const html = `<div style="font-family:system-ui;max-width:600px;margin:0 auto;padding:20px">
         <div style="background:#0f5132;color:#fff;padding:24px;border-radius:12px 12px 0 0;text-align:center">
-          <h1 style="margin:0;font-size:20px">SokoShamba — ${type === 'buyer_dispatch' ? '🚚 Transport Dispatched!' : type === 'buyer_delivered' ? '✅ Order Delivered!' : '📦 Update'}</h1>
+          <h1 style="margin:0;font-size:20px">SokoShamba — ${type === 'buyer_dispatch' ? ' Transport Dispatched!' : type === 'buyer_delivered' ? ' Order Delivered!' : ' Update'}</h1>
         </div>
         <div style="padding:24px;background:#fff;border:1px solid #e2e8f0;border-radius:0 0 12px 12px">
           <p>${subject}</p>
@@ -129,6 +129,106 @@
     }
   }
 
+
+  /* ================================================= LIVE GPS TRACKING */
+  // One watch at a time, bound to the job the rider is currently driving.
+  let tracking = { jobId: null, stop: null, lastSync: 0, lastPos: null, route: null };
+
+  function stopTracking(silent) {
+    if (tracking.stop) { tracking.stop(); tracking.stop = null; }
+    tracking.jobId = null;
+    tracking.route = null;
+    if (!silent) updateTrackingBadge();
+  }
+
+  async function syncPing(jobId, pos, { force = false } = {}) {
+    const now = Date.now();
+    if (!force && now - tracking.lastSync < 15000) return; // throttle: 1 ping / 15s
+    tracking.lastSync = now;
+    tracking.lastPos = pos;
+
+    let payload = {
+      job_id: jobId,
+      rider_id: user.id,
+      lat: pos.lat,
+      lng: pos.lng,
+      accuracy_m: pos.accuracy || null,
+      speed_kmh: pos.speedKmh || null,
+      heading: pos.heading || null
+    };
+
+    let progress = null;
+    if (tracking.route) {
+      const remaining = haversineKm({ lat: pos.lat, lng: pos.lng }, tracking.route.dest);
+      progress = progressAlongRoute(tracking.route.origin, tracking.route.dest, { lat: pos.lat, lng: pos.lng });
+      payload.distance_from_origin_km = Math.round(haversineKm(tracking.route.origin, { lat: pos.lat, lng: pos.lng }) * 10) / 10;
+      payload.eta_min = estimateEta(remaining, pos.speedKmh || 35);
+    }
+
+    try {
+      await sb.from('delivery_locations').insert(payload);
+      const patch = { last_ping_at: new Date().toISOString() };
+      if (progress !== null) patch.progress_pct = progress;
+      await sb.from('delivery_jobs').update(patch).eq('id', jobId);
+      updateTrackingBadge(progress);
+    } catch (e) {
+      console.warn('[gps] ping failed:', e.message);
+    }
+  }
+
+  async function startTracking(job) {
+    if (!job || !job.id) return;
+    stopTracking(true);
+    tracking.jobId = job.id;
+    tracking.lastSync = 0;
+
+    const route = {
+      origin: coordsFor(job.pickup_location, job.pickup_county),
+      dest: coordsFor(job.dropoff_location, job.dropoff_county)
+    };
+    tracking.route = (route.origin && route.dest) ? route : null;
+
+    try {
+      // Immediate fix so tracking works even if the rider never moves the app to foreground
+      const first = await getCurrentPosition();
+      await syncPing(job.id, first, { force: true });
+    } catch (e) {
+      toast('Location permission is needed to share your trip with the buyer.', 'error');
+    }
+
+    const stop = watchPosition(
+      (pos) => syncPing(job.id, pos),
+      (err) => console.warn('[gps] watch error:', err.message)
+    );
+    tracking.stop = stop;
+    updateTrackingBadge();
+
+    // Push the last known point when the rider closes the app
+    if (!window.__gpsUnloadBound) {
+      window.__gpsUnloadBound = true;
+      window.addEventListener('beforeunload', () => {
+        if (tracking.jobId && tracking.lastPos) {
+          navigator.sendBeacon?.(
+            '/api/gps-ping',
+            new Blob([JSON.stringify({ jobId: tracking.jobId, ...tracking.lastPos })], { type: 'application/json' })
+          );
+        }
+      });
+    }
+  }
+
+  function updateTrackingBadge(progress) {
+    const el = document.getElementById('gpsStatus');
+    if (!el) return;
+    if (!tracking.jobId) {
+      el.innerHTML = '<span class="badge" style="background:#f1f5f9;color:#475569">GPS idle — start a trip to share live location</span>';
+      return;
+    }
+    const p = progress == null ? '—' : progress + '%';
+    const acc = tracking.lastPos?.accuracy ? Math.round(tracking.lastPos.accuracy) + 'm accuracy' : 'locating…';
+    el.innerHTML = `<span class="badge" style="background:#dcfce7;color:#166534">Live GPS on — route ${p} — ${acc}</span>`;
+  }
+
   // Accept a delivery job
   async function acceptJob(jobId, orderId) {
     const yes = await confirmDialog({
@@ -152,7 +252,7 @@
       }).eq('id', orderId);
 
       store.pushNotification({ type: 'order', title: 'Job Accepted', body: `You accepted delivery job. Proceed to farm pickup.` });
-      toast('🎉 Job accepted! Head to the farm depot for pickup.', 'success');
+      toast(' Job accepted! Head to the farm depot for pickup.', 'success');
       render();
     } catch (e) {
       console.error('[acceptJob]', e);
@@ -186,10 +286,12 @@
       const { data: order } = await sb.from('orders').select('*, items:order_items(*)').eq('id', orderId).single();
       if (order?.address?.email) {
         await sendEmail('buyer_dispatch', order.address.email,
-          `🚚 Your order #${order.reference} has been picked up from the farm and is on its way!`, order);
+          ` Your order #${order.reference} has been picked up from the farm and is on its way!`, order);
       }
 
-      toast('📦 Produce picked up! Delivering to buyer now.', 'success');
+      toast('Produce picked up. Delivering to buyer now.', 'success');
+      const { data: job } = await sb.from('delivery_jobs').select('*').eq('id', jobId).single();
+      if (job) startTracking(job);
       render();
     } catch (e) {
       console.error('[confirmPickup]', e);
@@ -222,16 +324,43 @@
       const { data: order } = await sb.from('orders').select('*, items:order_items(*)').eq('id', orderId).single();
       if (order?.address?.email) {
         await sendEmail('buyer_delivered', order.address.email,
-          `✅ Your order #${order.reference} has been delivered! Please confirm receipt.`, order);
+          ` Your order #${order.reference} has been delivered! Please confirm receipt.`, order);
       }
 
-      toast('🎯 Delivery completed! Payment will be processed.', 'success');
+      if (tracking.jobId === jobId) stopTracking();
+      toast('Delivery completed. Payment will be processed.', 'success');
       render();
     } catch (e) {
       console.error('[confirmDelivery]', e);
       toast('Could not confirm delivery. Try again.', 'error');
     }
   }
+
+  // GPS manual controls (act on the rider's first active trip)
+  async function firstActiveJob() {
+    const { data } = await sb.from('delivery_jobs')
+      .select('*').eq('rider_id', user.id)
+      .in('status', ['accepted', 'picked_up', 'out_for_delivery'])
+      .order('created_at', { ascending: false }).limit(1);
+    return (data && data[0]) || null;
+  }
+
+  document.addEventListener('click', async (ev) => {
+    const startBtn = ev.target.closest('#btnGpsStart');
+    const stopBtn = ev.target.closest('#btnGpsStop');
+    if (startBtn) {
+      const job = await firstActiveJob();
+      if (!job) return toast('Accept a job first, then start GPS sharing.', 'error');
+      startBtn.disabled = true;
+      await startTracking(job);
+      startBtn.disabled = false;
+      toast('Live GPS sharing started.', 'success');
+    }
+    if (stopBtn) {
+      stopTracking();
+      toast('GPS sharing stopped.', 'info');
+    }
+  });
 
   // Main render
   async function render() {
@@ -244,12 +373,21 @@
       <!-- HEADER -->
       <div class="dash-header flex justify-between items-center wrap gap-3 mb-4">
         <div>
-          <h1 style="font-size:var(--fs-xl);margin-bottom:4px">🚛 Rider Logistics Hub</h1>
+          <h1 style="font-size:var(--fs-xl);margin-bottom:4px"> Rider Logistics Hub</h1>
           <p class="muted small" style="margin:0">${escapeHtml(user.fullName || 'Rider')} · ${escapeHtml(user.county || 'Kenya')}</p>
         </div>
         <span class="badge ${hasActiveTrip ? 'badge--info' : 'badge--green'}" style="font-size:13px;padding:6px 14px">
-          ${hasActiveTrip ? '🟡 On a Delivery' : '🟢 Available for Jobs'}
+          ${hasActiveTrip ? 'On a Delivery' : 'Available for Jobs'}
         </span>
+      </div>
+
+      <!-- LIVE GPS STATUS -->
+      <div class="card card--pad mb-4" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div id="gpsStatus"><span class="badge" style="background:#f1f5f9;color:#475569">GPS idle — start a trip to share live location</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn--outline btn--sm" id="btnGpsStart">Start GPS Sharing</button>
+          <button class="btn btn--ghost btn--sm" id="btnGpsStop">Stop GPS</button>
+        </div>
       </div>
 
       <!-- STATS -->
@@ -264,7 +402,7 @@
       ${active.length ? `
       <section class="card mb-6" style="border:2px solid #2563eb">
         <div class="card__head" style="background:#eff6ff">
-          <h2>🚚 Active Delivery (${active.length})</h2>
+          <h2>Active Delivery (${active.length})</h2>
           <span class="badge badge--info">In Progress</span>
         </div>
         <div class="card__body">
@@ -280,7 +418,7 @@
               <div class="flex justify-between items-center wrap gap-2 mb-3">
                 <div>
                   <strong style="font-size:var(--fs-md);color:#0f5132">Order #${escapeHtml(order.reference || '')}</strong>
-                  <span class="badge ${isPickedUp ? 'badge--info' : 'badge--warn'} ml-2">${isPickedUp ? '🛵 En Route to Buyer' : '🧑‍🌾 Heading to Farm'}</span>
+                  <span class="badge ${isPickedUp ? 'badge--info' : 'badge--warn'} ml-2">${isPickedUp ? 'En Route to Buyer' : 'Heading to Farm'}</span>
                 </div>
                 <strong style="color:var(--green-800)">${formatKES(j.rider_earns || 0)} payout</strong>
               </div>
@@ -291,12 +429,12 @@
                   <strong style="color:#15803d;font-size:12px;text-transform:uppercase">1. Farm Pickup</strong>
                   <p class="small mt-1">
                     <strong>${escapeHtml(seller.full_name || 'Farmer')}</strong><br>
-                    📍 ${escapeHtml(j.pickup_location || j.pickup_county || 'Farm Depot')}<br>
-                    ${isPickedUp ? '<span class="badge badge--green">✅ Picked Up</span>' : '<span class="badge badge--warn">⏳ Awaiting Pickup</span>'}
+                    ${escapeHtml(j.pickup_location || j.pickup_county || 'Farm Depot')}<br>
+                    ${isPickedUp ? '<span class="badge badge--green">Picked Up</span>' : '<span class="badge badge--warn">Awaiting Pickup</span>'}
                   </p>
                   ${!isPickedUp ? `
                     <button class="btn btn--primary btn--sm mt-2" data-pickup="${j.id}" data-order="${order.id}" style="background:#166534;width:100%">
-                      ✅ Confirm Pickup from Farm
+                       Confirm Pickup from Farm
                     </button>
                   ` : ''}
                 </div>
@@ -306,13 +444,13 @@
                   <strong style="color:#1e40af;font-size:12px;text-transform:uppercase">2. Buyer Drop-off</strong>
                   <p class="small mt-1">
                     <strong>${escapeHtml(address.name || buyer.full_name || 'Buyer')}</strong><br>
-                    📍 ${escapeHtml(j.dropoff_location || address.town || '')}, ${escapeHtml(j.dropoff_county || address.county || '')}<br>
-                    📞 ${isPickedUp ? escapeHtml(address.phone || buyer.phone || '') : '**** *** ' + String(address.phone || buyer.phone || '000').slice(-3)}<br>
-                    ${isPickedUp ? '<span class="badge badge--info">🛵 On the Way</span>' : '<span class="badge badge--light">Next Step</span>'}
+                     ${escapeHtml(j.dropoff_location || address.town || '')}, ${escapeHtml(j.dropoff_county || address.county || '')}<br>
+                     ${isPickedUp ? escapeHtml(address.phone || buyer.phone || '') : '**** *** ' + String(address.phone || buyer.phone || '000').slice(-3)}<br>
+                    ${isPickedUp ? '<span class="badge badge--info"> On the Way</span>' : '<span class="badge badge--light">Next Step</span>'}
                   </p>
                   ${isPickedUp ? `
                     <button class="btn btn--primary btn--sm mt-2" data-deliver="${j.id}" data-order="${order.id}" style="background:#0f5132;width:100%">
-                      🎯 Confirm Delivery to Buyer
+                       Confirm Delivery to Buyer
                     </button>
                   ` : ''}
                 </div>
@@ -321,8 +459,8 @@
               <!-- CARGO INFO -->
               <div class="alert alert--info" style="background:#f8fafc;border-color:#e2e8f0">
                 <span class="small">
-                  📦 <strong>Cargo:</strong> ${(order.items || []).map(i => `${i.qty}× ${i.name_snapshot || i.name || 'item'}`).join(', ')}
-                  · ⚖️ ~${j.weight_kg || '?'} kg · 🛣️ ${j.distance_km || '?'} km · 🚛 ${escapeHtml(j.vehicle_type || 'Vehicle')}
+                   <strong>Cargo:</strong> ${(order.items || []).map(i => `${i.qty}× ${i.name_snapshot || i.name || 'item'}`).join(', ')}
+                  ·  ~${j.weight_kg || '?'} kg ·  ${j.distance_km || '?'} km ·  ${escapeHtml(j.vehicle_type || 'Vehicle')}
                 </span>
               </div>
             </div>`;
@@ -333,11 +471,11 @@
       <!-- AVAILABLE JOBS -->
       <section class="card mb-6">
         <div class="card__head flex justify-between items-center wrap gap-2">
-          <h2>📦 Available Jobs Pool (${available.length})</h2>
-          <button class="btn btn--outline btn--sm" id="btnRefresh">🔄 Refresh</button>
+          <h2> Available Jobs Pool (${available.length})</h2>
+          <button class="btn btn--outline btn--sm" id="btnRefresh">Refresh</button>
         </div>
         <div class="card__body">
-          ${hasActiveTrip ? `<div class="alert alert--info mb-4"><span>⚠️</span><span> Complete your current delivery before accepting another job.</span></div>` : ''}
+          ${hasActiveTrip ? `<div class="alert alert--info mb-4"><span></span><span> Complete your current delivery before accepting another job.</span></div>` : ''}
           ${available.length ? available.map(j => {
             const order = j.orders || {};
             const buyer = j._buyer || {};
@@ -349,16 +487,16 @@
               <div class="flex justify-between items-center wrap gap-2 mb-3">
                 <div>
                   <strong>Order #${escapeHtml(order.reference || '')}</strong>
-                  <span class="badge badge--green ml-2">📍 New Order</span>
-                  <span class="badge badge--light ml-1">🚛 ${escapeHtml(j.vehicle_type || 'Vehicle')}</span>
+                  <span class="badge badge--green ml-2"> New Order</span>
+                  <span class="badge badge--light ml-1"> ${escapeHtml(j.vehicle_type || 'Vehicle')}</span>
                 </div>
                 <strong style="color:var(--green-800);font-size:var(--fs-md)">${formatKES(j.rider_earns || 0)} <small style="font-size:11px;color:var(--ink-500)">payout</small></strong>
               </div>
               <div class="grid-2 gap-3 small mb-3">
-                <div><span class="muted">📍 Pickup:</span> <strong>${escapeHtml(j.pickup_location || j.pickup_county || 'Farm')}</strong></div>
-                <div><span class="muted">🏁 Drop-off:</span> <strong>${escapeHtml(j.dropoff_location || '')}, ${escapeHtml(j.dropoff_county || '')}</strong></div>
-                <div><span class="muted">🛣️ Distance:</span> <strong>${j.distance_km || '?'} km</strong></div>
-                <div><span class="muted">⚖️ Weight:</span> <strong>~${j.weight_kg || '?'} kg</strong></div>
+                <div><span class="muted"> Pickup:</span> <strong>${escapeHtml(j.pickup_location || j.pickup_county || 'Farm')}</strong></div>
+                <div><span class="muted"> Drop-off:</span> <strong>${escapeHtml(j.dropoff_location || '')}, ${escapeHtml(j.dropoff_county || '')}</strong></div>
+                <div><span class="muted"> Distance:</span> <strong>${j.distance_km || '?'} km</strong></div>
+                <div><span class="muted"> Weight:</span> <strong>~${j.weight_kg || '?'} kg</strong></div>
               </div>
               <div style="border-top:1px solid var(--border);padding-top:12px">
                 <button class="btn btn--primary btn--lg btn-block" data-accept="${j.id}" data-order="${order.id}" ${hasActiveTrip ? 'disabled style="opacity:0.5"' : ''}>
@@ -373,7 +511,7 @@
       <!-- COMPLETED HISTORY -->
       <section class="card mb-6">
         <div class="card__head">
-          <h2>📜 Completed Deliveries (${completed.length})</h2>
+          <h2> Completed Deliveries (${completed.length})</h2>
           <strong style="color:var(--green-800)">Total: ${formatKES(completed.reduce((s, j) => s + Number(j.rider_earns || 0), 0))}</strong>
         </div>
         <div class="card__body">
@@ -386,7 +524,7 @@
                 <td>${escapeHtml(j.orders?.reference || '')}</td>
                 <td><small>${escapeHtml(j.pickup_county || '')} → ${escapeHtml(j.dropoff_county || '')}</small></td>
                 <td><strong style="color:var(--green-800)">${formatKES(j.rider_earns || 0)}</strong></td>
-                <td><span class="badge badge--green">✅ Delivered</span></td>
+                <td><span class="badge badge--green"> Delivered</span></td>
               </tr>`).join('')}
             </tbody>
           </table></div>
