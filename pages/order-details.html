@@ -144,33 +144,25 @@ async function startLiveTracking(order) {
 
   // The order page re-syncs every few seconds; never remount a running tracker.
   if (tracker && trackerRef === ref) {
-    card.hidden = false;
     tracker.refresh();
     return;
   }
 
   const sb = await getSupabase().catch(() => null);
 
-  // Show the card as soon as a transport partner exists, or immediately for guests.
-  let hasTransport = false;
-  try {
-    const res = await fetch(`/api/order-track?ref=${encodeURIComponent(order.reference || order.id)}`, { cache: 'no-store' });
-    const d = await res.json();
-    hasTransport = !!(d && d.ok && d.transport);
-  } catch (_) {}
-
-  if (!hasTransport) return;
-  card.hidden = false;
-
   if (tracker) { try { tracker.stop(); } catch (_) {} }
   trackerRef = ref;
+  card.hidden = true;
+
+  // The card reveals itself as soon as the tracker has real transport data,
+  // so orders fulfilled at the depot never show an empty map.
   tracker = mountLiveTracking(card, {
     sb,
     orderId: order.id,
-    reference: order.reference || order.id,
-    apiBase: '/api/order-track'
+    reference: ref,
+    apiBase: '/api/order-track',
+    onData: () => { card.hidden = false; }
   });
-  card.hidden = false;
 }
 
  function renderOrder(o) {

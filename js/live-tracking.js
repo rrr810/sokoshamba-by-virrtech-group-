@@ -138,7 +138,7 @@ function shell() {
 
 export function mountLiveTracking(el, opts = {}) {
   if (!el) return null;
-  const { sb, orderId, jobId, reference, apiBase = '/api/order-track' } = opts;
+  const { sb, orderId, jobId, reference, apiBase = '/api/order-track', onData } = opts;
 
   let feed = null;
   let channel = null;
@@ -157,6 +157,9 @@ export function mountLiveTracking(el, opts = {}) {
   }
 
   function paint() {
+    if (feed && typeof onData === 'function') {
+      try { onData(feed); } catch (_) {}
+    }
     if (!feed) {
       $('ltSub').textContent = 'Looking for your delivery…';
       $('ltMap').innerHTML = routeSvg({ origin: null, dest: null });
