@@ -655,7 +655,59 @@
   render();
 
   // Auto-refresh every 15 seconds
-  setInterval(() => render(), 15000);
+  // ---- Live dispatch -------------------------------------------------------
+  // Riders must see new jobs the instant they are posted, without refreshing.
+  let jobChannel = null;
+  let liveBadgeTimer = null;
+
+  function flashLiveBadge(text) {
+    const el = document.getElementById('liveDispatchNote');
+    if (!el) return;
+    el.textContent = text;
+    el.style.opacity = '1';
+    clearTimeout(liveBadgeTimer);
+    liveBadgeTimer = setTimeout(() => { el.style.opacity = '0.65'; }, 6000);
+  }
+
+  function subscribeJobBoard() {
+    if (jobChannel || !sb) return;
+    try {
+      jobChannel = sb
+        .channel('rider-job-board')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'delivery_jobs' }, async (payload) => {
+          const row = payload.new || {};
+          if (row.status === 'available') {
+            flashLiveBadge('New delivery job posted — pulling it in…');
+            if (navigator.vibrate) navigator.vibrate([90, 60, 90]);
+            toast('New job available near you.', 'success');
+          }
+          await render();
+        })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'delivery_jobs' }, async (payload) => {
+          const row = payload.new || {};
+          const mine = row.rider_id === user.id;
+          if (mine && row.status === 'delivered') flashLiveBadge('Trip completed.');
+          await render();
+        })
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') flashLiveBadge('Live dispatch connected — jobs appear instantly.');
+        });
+    } catch (e) { console.warn('[live] job board unavailable', e.message); }
+  }
+
+  subscribeJobBoard();
+
+  // Safety net: a slow poll in case the realtime socket drops (mobile networks).
+  setInterval(async () => { if (!jobChannel || jobChannel.state !== 'joined') await render(); }, 20000);
+
+  // Reconnect and re-sync the moment the rider returns to the tab.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      render();
+      subscribeJobBoard();
+    }
+  });
+  window.addEventListener('online', () => render());
 </script>
 </body>
 </html>

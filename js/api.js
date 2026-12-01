@@ -947,12 +947,35 @@ export const adminService = {
         const [profs, prods, ords] = await Promise.all([
           sb.from('profiles').select('account_type'),
           sb.from('products').select('id', { count: 'exact', head: true }),
-          sb.from('orders').select('total, payment_status')
+          sb.from('orders').select('id, reference, total, subtotal, delivery_fee, buyer_service_fee, farmer_net_payout, payment_status, status, created_at, payout_status')
         ]);
         const list = profs.data || [];
         const byType = (t) => list.filter((p) => p.account_type === t).length;
-        const revenue = (ords.data || []).filter((o) => o.payment_status === 'Paid')
-          .reduce((s, o) => s + Number(o.total || 0), 0);
+        const orders = ords.data || [];
+        const paid = orders.filter((o) => o.payment_status === 'Paid');
+
+        // Revenue is the platform's own cut only: service fee + 5% commission.
+        // Order totals belong to farmers and transporters, so they are reported
+        // separately as gross trading volume.
+        const revenue = paid.reduce((sum, o) => {
+          const serviceFee = Number(o.buyer_service_fee) || 0;
+          const subtotal = Number(o.subtotal) || 0;
+          const commission = Math.round(subtotal * 0.05);
+          return sum + serviceFee + commission;
+        }, 0);
+
+        const grossVolume = paid.reduce((sum, o) => sum + Number(o.total || 0), 0);
+
+        const unpaidPayouts = paid.filter((o) => String(o.payout_status || '').toLowerCase() !== 'paid');
+        const pendingPayoutTotal = unpaidPayouts.reduce((sum, o) => {
+          const subtotal = Number(o.subtotal) || 0;
+          const net = Number(o.farmer_net_payout) || Math.round(subtotal * 0.95);
+          return sum + net;
+        }, 0);
+
+        // Only genuine Paystack references count as real orders.
+        const realOrders = orders.filter((o) => o.reference && !/^SK-(RIDER|LONGHAUL|TEST)/i.test(o.reference));
+
         return ok({
           users: list.length,
           farmers: byType('farmer'),
@@ -961,8 +984,11 @@ export const adminService = {
           riders: byType('rider'),
           serviceProviders: byType('service'),
           products: prods.count || 0,
-          orders: (ords.data || []).length,
-          revenue: revenue || 0,
+          orders: realOrders.length,
+          revenue,
+          grossVolume,
+          pendingPayoutTotal,
+          pendingPayoutCount: unpaidPayouts.length,
           pendingReports: 0
         });
       }
@@ -970,18 +996,10 @@ export const adminService = {
 
     const prods = store.getProducts();
     const ords = store.getOrders();
-    const revenue = ords.filter((o) => o.paymentStatus === 'Paid').reduce((s, o) => s + o.total, 0);
     return ok({
-      users: 0,
-      farmers: 0,
-      buyers: 0,
-      suppliers: 0,
-      riders: 0,
-      serviceProviders: 0,
-      products: prods.length,
-      orders: ords.length,
-      revenue: revenue || 0,
-      pendingReports: 0
+      users: 0, farmers: 0, buyers: 0, suppliers: 0, riders: 0, serviceProviders: 0,
+      products: prods.length, orders: ords.length, revenue: 0, grossVolume: 0,
+      pendingPayoutTotal: 0, pendingPayoutCount: 0, pendingReports: 0
     });
   },
 

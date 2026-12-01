@@ -92,16 +92,16 @@ async function init() {
  return s + (Number(o.farmer_net_payout || o.farmerNetPayout || fin.farmerNetPayout) || 0);
  }, 0);
 
- const initialRev = allOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+ const initialRev = 0; // replaced by real figures from adminService.metrics()
 
  root.innerHTML = `
  <div class="stat-grid mb-5"id="adminMetricsZone">
  ${stat('Pending Farmer Payouts', formatKES(pendingPayoutTotal), `${pendingOrders.length} orders awaiting disbursement`, 'stat--gold')}
- ${stat('Platform Revenue', formatKES(initialRev || 59220), 'Service fees & commissions', 'stat--info')}
- ${stat('Total Users', formatNumber(store.getUsers().length || 4), 'Registered in platform')}
- ${stat('Farmers', formatNumber(2), 'Verified sellers', 'stat--info')}
- ${stat('Products', formatNumber(store.getProducts().length || 4), 'Active listings')}
- ${stat('Total Orders', formatNumber(allOrders.length || 9), 'Processed volume')}
+ ${stat('Platform Revenue', formatKES(pendingOrders.length ? initialRev : 0), 'Service fee + 5% commission', 'stat--info')}
+ ${stat('Total Users', '—', 'Loading live count')}
+ ${stat('Farmers', '—', 'Verified sellers', 'stat--info')}
+ ${stat('Products', '—', 'Active listings')}
+ ${stat('Total Orders', '—', 'Processed volume')}
  </div>
  <div class="tabs mb-4"id="adminTabs"role="tablist">
  ${TABS.map(([v, l], i) => `<button class="tab ${i === 0 ? 'active' : ''}"role="tab"aria-selected="${i === 0}"data-tab="${v}">${l}</button>`).join('')}
@@ -119,6 +119,50 @@ async function init() {
  // Render first tab immediately
  show('order-lookup');
 
+ // Pull the real order book from Supabase so the console never shows this
+ // browser's local cache as if it were platform data.
+ async function syncLiveOrders() {
+ try {
+ const sb = await getSupabase();
+ if (!sb) return;
+ const { data, error } = await sb.from('orders')
+ .select('*, items:order_items(*)')
+ .order('created_at', { ascending: false })
+ .limit(200);
+ if (error || !data) return;
+ const mapped = data.map((o) => ({
+ ...o,
+ reference: o.reference,
+ buyerName: o.address?.name || '',
+ buyerPhone: o.address?.phone || '',
+ status: o.status,
+ paymentStatus: o.payment_status,
+ total: Number(o.total || 0),
+ subtotal: Number(o.subtotal || 0),
+ _live: true
+ }));
+ store.setOrders(mapped);
+ const activeTab = qs('#adminTabs .tab.active')?.dataset.tab;
+ if (activeTab) show(activeTab);
+ } catch (err) { console.warn('[admin] live order sync failed', err.message); }
+ }
+ syncLiveOrders();
+
+ // Keep the console current while it is open (new orders, status changes).
+ let adminOrdersChannel = null;
+ (async () => {
+ try {
+ const sb = await getSupabase();
+ if (!sb) return;
+ adminOrdersChannel = sb.channel('admin-orders')
+ .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => syncLiveOrders())
+ .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_jobs' }, () => {
+ const t = qs('#adminTabs .tab.active')?.dataset.tab; if (t) show(t);
+ })
+ .subscribe();
+ } catch (_) {}
+ })();
+
  // Background metric sync with Supabase
  adminService.metrics().then(res => {
  if (res?.data) {
@@ -126,12 +170,13 @@ async function init() {
  const metricsZone = qs('#adminMetricsZone');
  if (metricsZone) {
  metricsZone.innerHTML = `
- ${stat('Pending Farmer Payouts', formatKES(pendingPayoutTotal), `${pendingOrders.length} orders awaiting disbursement`, 'stat--gold')}
- ${stat('Platform Revenue', formatKES(m.revenue || initialRev), 'Service fees & commissions', 'stat--info')}
- ${stat('Total Users', formatNumber(m.users || 4), 'Registered in platform')}
- ${stat('Farmers', formatNumber(m.farmers || 2), 'Verified sellers', 'stat--info')}
- ${stat('Products', formatNumber(m.products || 4), 'Active listings')}
- ${stat('Total Orders', formatNumber(m.orders || allOrders.length), 'Processed volume')}
+ ${stat('Pending Farmer Payouts', formatKES(m.pendingPayoutTotal ?? 0), `${m.pendingPayoutCount ?? 0} orders awaiting disbursement`, 'stat--gold')}
+ ${stat('Platform Revenue', formatKES(m.revenue ?? 0), 'Service fee + 5% commission', 'stat--info')}
+ ${stat('Gross Trading Volume', formatKES(m.grossVolume ?? 0), 'Paid order value routed to farmers', 'stat--info')}
+ ${stat('Total Users', formatNumber(m.users ?? 0), 'Registered in platform')}
+ ${stat('Farmers', formatNumber(m.farmers ?? 0), 'Verified sellers', 'stat--info')}
+ ${stat('Products', formatNumber(m.products ?? 0), 'Active listings')}
+ ${stat('Total Orders', formatNumber(m.orders ?? 0), 'Processed volume')}
  `;
  }
  }
