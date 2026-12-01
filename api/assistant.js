@@ -208,7 +208,9 @@ const HELP = {
 function detectIntent(text) {
   const t = norm(text);
   if (/\b(hi|hello|hey|habari|niaje|sasa)\b/.test(t)) return 'greeting';
-  if (/\b(order|track|delivery status|where is my|ref)\b/.test(t) && /[A-Za-z0-9]{3,}-/.test(String(text))) return 'order';
+  // "track my order" / "where is my order" without a reference still needs the
+  // order flow, so the assistant can ask for the reference.
+  if (/\b(my order|track|order status|where is my|order number|order ref)\b/.test(t)) return 'order';
   if (/\b(delivery|deliver|transport|shipping|fee|charge)\b/.test(t)) return 'delivery';
   if (/\b(pay|payment|mpesa|m-pesa|paystack|till|escrow|refund)\b/.test(t)) return 'payment';
   if (/\b(privacy|private|phone|contact|address|safe)\b/.test(t)) return 'privacy';
