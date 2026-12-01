@@ -76,6 +76,25 @@ function highlight(text, q) {
 let suggestIndex = -1;
 let currentSuggestions = [];
 
+/* Suggestions must cover the WHOLE catalogue. `store` only holds the page that is
+   currently rendered, so searching "sprayer" on page 1 used to leak unrelated rows.
+   We keep a per-query cache fed by the API and re-render when it lands. */
+const suggestCache = new Map();
+
+async function loadSuggestPool(q) {
+  const key = q.trim().toLowerCase();
+  if (!key || key.length < 2) return;
+  if (suggestCache.has(key)) return;
+  suggestCache.set(key, []);
+  try {
+    const res = await products.list({ search: key, page: 1, perPage: 8 });
+    if (res && res.ok && res.data && Array.isArray(res.data.rows)) {
+      suggestCache.set(key, res.data.rows);
+      if (qs('#searchInput').value.trim().toLowerCase() === key) renderSuggestions(qs('#searchInput').value);
+    }
+  } catch (e) { /* keep whatever the local cache produced */ }
+}
+
 function renderSuggestions(q) {
   const box = qs('#suggestBox');
   if (!box) return;
@@ -86,8 +105,16 @@ function renderSuggestions(q) {
     return;
   }
 
-  const pool = store.getProducts();
-  currentSuggestions = rankMatches(q, pool);
+  const key = q.trim().toLowerCase();
+  const local = rankMatches(q, store.getProducts());
+  const remote = suggestCache.get(key) || [];
+  const seen = new Set();
+  currentSuggestions = [...local, ...remote].filter((p) => {
+    if (!p || seen.has(p.id)) return false;
+    seen.add(p.id);
+    return true;
+  }).slice(0, 6);
+  loadSuggestPool(q);
   suggestIndex = -1;
 
   // Matching categories
