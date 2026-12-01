@@ -52,8 +52,12 @@ function rankMatches(query, pool, limit = 6) {
       if (seller.includes(q)) score += 25;
       if (loc.includes(q)) score += 15;
       if (cat.includes(q)) score += 10;
-      if (p.quantity > 0) score += 3;
-      if (p.verifiedSeller) score += 2;
+      // Availability bonuses must never create a match on their own, otherwise
+      // every in-stock product passes the `score > 0` filter below.
+      if (score > 0) {
+        if (p.quantity > 0) score += 3;
+        if (p.verifiedSeller) score += 2;
+      }
       return { p, score };
     })
     .filter((x) => x.score > 0)
