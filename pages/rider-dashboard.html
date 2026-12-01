@@ -100,6 +100,7 @@
         pickup_county: r.pickup_county,
         pickup_location: r.pickup_location,
         dropoff_county: r.dropoff_county,
+        dropoff_location: r.dropoff_location,
         created_at: r.created_at,
         orders: {
           id: r.order_id,
@@ -569,7 +570,10 @@
       <section class="card mb-6">
         <div class="card__head flex justify-between items-center wrap gap-2">
           <h2>Available Jobs Pool (${available.length})</h2>
-          <button class="btn btn--outline btn--sm" id="btnRefresh">Refresh</button>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span id="liveDispatchNote" style="font-size:11.5px;font-weight:700;color:#15803d;opacity:${jobChannel ? '1' : '.55'};transition:opacity .3s">${jobChannel ? 'Live dispatch on' : 'Connecting live dispatch…'}</span>
+            <button class="btn btn--outline btn--sm" id="btnRefresh">Refresh</button>
+          </div>
         </div>
         <div class="card__body" style="padding-bottom:0">
           <p class="small muted" style="margin:0 0 8px">
@@ -596,7 +600,7 @@
               </div>
               <div class="grid-2 gap-3 small mb-3">
                 <div><span class="muted"> Pickup:</span> <strong>${escapeHtml(j.pickup_location || j.pickup_county || 'Farm')}</strong></div>
-                <div><span class="muted"> Drop-off:</span> <strong>${escapeHtml(j.dropoff_location || '')}, ${escapeHtml(j.dropoff_county || '')}</strong></div>
+                <div><span class="muted">Drop-off:</span> <strong>${escapeHtml([j.dropoff_location, j.dropoff_county].filter(Boolean).join(', ') || 'Buyer address (shared after pickup)')}</strong></div>
                 <div><span class="muted"> Distance:</span> <strong>${j.distance_km || '?'} km</strong></div>
                 <div><span class="muted"> Weight:</span> <strong>~${j.weight_kg || '?'} kg</strong></div>
               </div>
