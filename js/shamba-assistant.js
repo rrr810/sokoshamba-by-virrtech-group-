@@ -171,6 +171,7 @@ function mount() {
     state.open = !state.open;
     panel.style.display = state.open ? 'flex' : 'none';
     launcher.style.display = state.open ? 'none' : 'flex';
+    if (window.__shambaOnToggle) window.__shambaOnToggle(state.open);
     if (state.open && !state.messages.length) {
       push('assistant', "Karibu! I'm Shamba. I can pull live prices and stock from the SokoShamba marketplace, check an order status, or quote delivery. What do you need?");
       renderQuick();
@@ -182,16 +183,17 @@ function mount() {
     state.open = false;
     panel.style.display = 'none';
     launcher.style.display = 'flex';
+    if (window.__shambaOnToggle) window.__shambaOnToggle(false);
   });
 
   form.addEventListener('submit', (e) => { e.preventDefault(); send(input.value); });
 
-  // Keep the WhatsApp float clear of the assistant launcher.
+  // Keep the two floating buttons from fighting: while the panel is open the
+  // WhatsApp float steps aside (it is still in the panel footer).
   const wa = document.getElementById('waFloat');
-  if (wa) {
-    wa.style.right = 'auto';
-    wa.style.left = '18px';
-  }
+  const syncWa = (open) => { if (wa) wa.style.display = open ? 'none' : ''; };
+  syncWa(false);
+  window.__shambaOnToggle = syncWa;
 
   // Deep link: ?ask=... opens the assistant with a question
   const prefill = new URLSearchParams(location.search).get('ask');
@@ -199,6 +201,7 @@ function mount() {
     state.open = true;
     panel.style.display = 'flex';
     launcher.style.display = 'none';
+    if (window.__shambaOnToggle) window.__shambaOnToggle(true);
     push('assistant', "Karibu! I'm Shamba. Here is what I found:");
     renderQuick();
     send(prefill);
