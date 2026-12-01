@@ -365,7 +365,7 @@ module.exports = async function handler(req, res) {
     intent,
     grounded: true,
     engine: polished ? (GEMINI_KEY ? 'gemini' : 'openai') : 'sokoshamba-rules',
-    cards: (snapshot.products || []).slice(0, 3).map((p) => ({
+    cards: (snapshot.products || []).slice(0, 2).map((p) => ({
       name: p.name, price: p.price, unit: p.unit, county: p.county, image: p.image, inStock: p.inStock
     }))
   });

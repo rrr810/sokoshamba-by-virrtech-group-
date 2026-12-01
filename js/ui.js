@@ -302,7 +302,7 @@ export function renderWhatsAppButton() {
 
  const style = document.createElement('style');
  style.textContent = `
-    #waFloat{position:fixed;bottom:20px;right:20px;z-index:150;display:flex;align-items:center;gap:10px;
+    #waFloat{position:fixed;bottom:20px;right:20px;z-index:149;display:flex;align-items:center;gap:10px;
  background:#25D366;color:#fff;padding:12px 18px 12px 14px;border-radius:50px;
  box-shadow:0 8px 24px rgba(37,211,102,.4);text-decoration:none;font-weight:700;font-size:14px;
  transition:transform .2s ease,box-shadow .2s ease;animation:waPulse 2.4s ease-in-out infinite;}

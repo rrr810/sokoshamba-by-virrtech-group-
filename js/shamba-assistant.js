@@ -186,6 +186,13 @@ function mount() {
 
   form.addEventListener('submit', (e) => { e.preventDefault(); send(input.value); });
 
+  // Keep the WhatsApp float clear of the assistant launcher.
+  const wa = document.getElementById('waFloat');
+  if (wa) {
+    wa.style.right = 'auto';
+    wa.style.left = '18px';
+  }
+
   // Deep link: ?ask=... opens the assistant with a question
   const prefill = new URLSearchParams(location.search).get('ask');
   if (prefill) {
