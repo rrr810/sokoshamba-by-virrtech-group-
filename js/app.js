@@ -8,6 +8,7 @@ import { store } from './state.js';
 import { auth } from './auth.js';
 import { cart } from './cart.js';
 import { notificationsService } from './api.js';
+import { mountAssistant } from './shamba-assistant.js';
 import {
   renderHeader, renderFooter, refreshHeaderBadges, toast, confirmDialog,
   installImageFallback, renderNotifPanel, renderWhatsAppButton, qs, page
@@ -20,11 +21,8 @@ function boot() {
   installImageFallback();
   renderWhatsAppButton();
 
-  // ShambaBot AI assistant — JotForm chatbot
-  const jf = document.createElement("script");
-  jf.src = "https://cdn.jotfor.ms/agent/embedjs/01a09500c5f8700086bd968e5aee679b40ba/embed.js";
-  jf.async = true;
-  document.body.appendChild(jf);
+  // First-party assistant (answers from the live catalogue, prices and orders).
+  mountAssistant();
 
   document.addEventListener('click', onGlobalClick);
   markActiveDashLinks();
